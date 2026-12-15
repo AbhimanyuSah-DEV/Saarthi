@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { CircleAlert, Download, ExternalLink, FlaskConical, HandHelping, Hourglass, Landmark, Lock, RefreshCw, Send } from "lucide-react";
+import { CircleAlert, Download, ExternalLink, HandHelping, Hourglass, Landmark, Lock, RefreshCw, Send } from "lucide-react";
 import { Badge, Banner, Button, Card, Field, Input, Select, Spinner } from "@/components/ui";
 import { toast } from "@/store/ui";
 import { useT } from "@/lib/i18n/useT";
@@ -14,7 +14,7 @@ import {
 } from "@/services/submission";
 import { useOnline } from "./hooks";
 
-const MODE_ICON: Record<SubmissionMode, typeof Send> = { sandbox: FlaskConical, handoff: Landmark, live: Lock };
+const MODE_ICON: Record<SubmissionMode, typeof Send> = { sandbox: Send, handoff: Landmark, live: Lock };
 
 /** Submission modes + honest statuses. Double click is blocked (ref lock) and the service dedupes by idempotency key. */
 export function SubmissionPanel({ app, scheme, canSend }: { app: Application; scheme: Scheme; canSend: boolean }) {
@@ -137,7 +137,7 @@ export function SubmissionPanel({ app, scheme, canSend }: { app: Application; sc
               onClick={() => setMode(o.mode)}
               className={cn("flex min-h-[var(--tap)] flex-col items-start gap-1 rounded-panel border-2 bg-white p-4 text-left transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-info", sel ? "border-brand bg-peach" : "border-line", !o.enabled && "cursor-not-allowed opacity-70")}
             >
-              <span className="flex flex-wrap items-center gap-2 font-bold"><Icon className="size-5" aria-hidden />{t(`applications.submit.mode.${o.mode}`)}{o.mode === "sandbox" && <Badge tone="demo">DEMO</Badge>}</span>
+              <span className="flex flex-wrap items-center gap-2 font-bold"><Icon className="size-5" aria-hidden />{t(`applications.submit.mode.${o.mode}`)}</span>
               <span className="text-sm text-muted">{t(`applications.submit.mode.${o.mode}Hint`)}</span>
               {!o.enabled && o.reasonKey && <span className="text-xs font-medium text-warn">{t(o.reasonKey)}</span>}
             </button>

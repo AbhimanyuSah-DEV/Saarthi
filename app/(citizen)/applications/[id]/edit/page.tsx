@@ -188,7 +188,6 @@ export default function EditApplicationPage() {
           {flagged.length > 0 && <p className="mt-1">{t("applications.form.flagged")}: {flagged.map((f) => schema.fields.find((x) => x.id === f)).filter(Boolean).map((f) => tx(f!.label)).join(", ")}</p>}
         </Banner>
       )}
-      {scheme.verified === false && <Banner tone="info">{t("demo.unverified")}</Banner>}
 
       <div className={cn("grid gap-6", aiMode && "lg:grid-cols-[minmax(0,1fr)_380px]")}>
         <div className={cn("space-y-6", aiMode && "lg:order-1")}>

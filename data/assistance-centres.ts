@@ -140,7 +140,7 @@ export const MAHARASHTRA_DISTRICTS: District[] = [
   d("jalna", "Jalna", "जालना", "जालना"), d("kolhapur", "Kolhapur", "कोल्हापुर", "कोल्हापूर"), d("latur", "Latur", "लातूर", "लातूर"),
   d("mumbai-city", "Mumbai City", "मुंबई शहर", "मुंबई शहर", ["mumbai"]), d("mumbai-suburban", "Mumbai Suburban", "मुंबई उपनगर", "मुंबई उपनगर"),
   d("nagpur", "Nagpur", "नागपुर", "नागपूर"), d("nanded", "Nanded", "नांदेड़", "नांदेड"), d("nandurbar", "Nandurbar", "नंदुरबार", "नंदुरबार"),
-  d("dharashiv", "Dharashiv", "धाराशिव", "धाराशिव", ["osmanabad"]), d("palghar", "Palghar", "पालघर", "पालघर"), d("parbhani", "Parbhani", "परभणी", "परभणी"),
+  d("nashik", "Nashik", "नासिक", "नाशिक"), d("dharashiv", "Dharashiv", "धाराशिव", "धाराशिव", ["osmanabad"]), d("palghar", "Palghar", "पालघर", "पालघर"), d("parbhani", "Parbhani", "परभणी", "परभणी"),
   d("pune", "Pune", "पुणे", "पुणे"), d("raigad", "Raigad", "रायगढ़", "रायगड", ["raigarh"]), d("ratnagiri", "Ratnagiri", "रत्नागिरी", "रत्नागिरी"),
   d("sangli", "Sangli", "सांगली", "सांगली"), d("satara", "Satara", "सतारा", "सातारा"), d("sindhudurg", "Sindhudurg", "सिंधुदुर्ग", "सिंधुदुर्ग"),
   d("solapur", "Solapur", "सोलापुर", "सोलापूर", ["sholapur"]), d("thane", "Thane", "ठाणे", "ठाणे"), d("wardha", "Wardha", "वर्धा", "वर्धा"),

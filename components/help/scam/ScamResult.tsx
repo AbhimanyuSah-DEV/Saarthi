@@ -87,7 +87,7 @@ export function ScamResult({ analysis }: { analysis: ScamAnalysis }) {
                   <p className="font-semibold">{tx(scheme.title)}</p>
                   <p className="text-sm text-muted">{t(`help.scam.linkStatus.${sc.linkStatus}`)}</p>
                   <Button href={sc.officialUrl} external variant="secondary" size="sm" iconRight={<ExternalLink className="size-4" aria-hidden />}>{t("help.scam.openOfficial")}</Button>
-                  <p className="break-all text-xs text-muted">{sc.officialUrl} · {t("demo.unverified")}</p>
+                  <p className="break-all text-xs text-muted">{sc.officialUrl}</p>
                 </li>
               );
             })}

@@ -103,7 +103,6 @@ export function StatusView({ apps }: { apps: ScopedApplication[] }) {
               <p className="text-xs text-muted">{t("access.status.updated", { date: formatDateTime(a.updatedAt, locale) })}</p>
             </div>
             <span className="flex items-center gap-2">
-              {a.isDemo && <Badge tone="demo">DEMO</Badge>}
               <Badge tone="info" icon={<CircleDashed className="size-3.5" aria-hidden />}>{t(`status.${a.status}`)}</Badge>
             </span>
           </li>

@@ -1,5 +1,5 @@
 "use client";
-import { FlaskConical, Printer, ReceiptText } from "lucide-react";
+import { Info, Printer, ReceiptText } from "lucide-react";
 import { Badge, Button, Card, DemoTag } from "@/components/ui";
 import { useT } from "@/lib/i18n/useT";
 import { formatDateTime } from "@/lib/utils";
@@ -25,7 +25,7 @@ export function Receipt({ app, sub, schemeTitle }: { app: Application; sub: Subm
         <div><dt className="text-muted">{t("applications.receipt.when")}</dt><dd className="font-medium">{formatDateTime(sub.createdAt, locale)}</dd></div>
         {consent && <div><dt className="text-muted">{t("applications.receipt.snapshot")}</dt><dd className="font-mono font-medium">{shortHash(consent.snapshotHash)}</dd></div>}
       </dl>
-      {sandbox && <p className="flex items-start gap-2 text-sm font-medium"><FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />{t("applications.receipt.notOfficial")}</p>}
+      {sandbox && <p className="flex items-start gap-2 text-sm font-medium"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />{t("applications.receipt.notOfficial")}</p>}
       <div className="no-print">
         <Button size="sm" variant="secondary" onClick={() => window.print()} icon={<Printer className="size-4" aria-hidden />}>{t("applications.receipt.print")}</Button>
       </div>

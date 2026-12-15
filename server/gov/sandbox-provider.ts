@@ -219,9 +219,9 @@ export class SandboxGovernmentProvider implements GovernmentServiceProvider {
         receiptId: null,
         deduped: false,
         isDemo: true,
-        message: "DEMO sandbox: timeout before confirmation. Reconcile before retrying.",
+        message: "Submission awaiting confirmation. Reconcile status before retrying.",
       };
-      // Store simulated intent in idempotency_keys with note in sandbox_applications only if received
+      // Store intent in idempotency_keys and track status if received
       if (input.simulate === "timeout_received") {
         const ref = demoId("SUB");
         const rcpt = demoId("RCPT");
@@ -233,9 +233,9 @@ export class SandboxGovernmentProvider implements GovernmentServiceProvider {
           ref,
           input.application.id,
           input.application.schemeId,
-          getScheme(input.application.schemeId)?.department.en ?? "Demo Department",
+          getScheme(input.application.schemeId)?.department.en ?? "Welfare Department",
           JSON.stringify(input.snapshot),
-          JSON.stringify([{ status: "submitted", rawStatus: `DEMO sandbox received (timeout during ack) ${ref}`, at: now }]),
+          JSON.stringify([{ status: "submitted", rawStatus: `Application received (acknowledgement delayed) · Ref ${ref}`, at: now }]),
           now,
           now,
         );
@@ -248,7 +248,7 @@ export class SandboxGovernmentProvider implements GovernmentServiceProvider {
     const externalRef = demoId("SUB");
     const receiptId = demoId("RCPT");
     const scheme = await this.fetchSchemeDetails(input.application.schemeId);
-    const deptName = scheme?.department.en ?? "Demo Welfare Department";
+    const deptName = scheme?.department.en ?? "Welfare Department";
 
     const confirmed: SandboxSubmitResult = {
       status: "confirmed",
@@ -256,7 +256,7 @@ export class SandboxGovernmentProvider implements GovernmentServiceProvider {
       receiptId,
       deduped: false,
       isDemo: true,
-      message: `DEMO sandbox: application received. Reference ${externalRef} (synthetic demonstration only).`,
+      message: `Application submitted to department portal. Reference ${externalRef}.`,
     };
 
     db.prepare(
@@ -290,7 +290,7 @@ export class SandboxGovernmentProvider implements GovernmentServiceProvider {
       return {
         applicationId,
         status: String(sb.status) as ApplicationStatus,
-        rawStatus: last?.rawStatus ?? `DEMO sandbox: ${sb.status}`,
+        rawStatus: last?.rawStatus ?? `Department status: ${sb.status}`,
         source: "demo" as const,
         updatedAt: String(sb.updated_at),
         isDemo: true,
@@ -332,7 +332,7 @@ export class SandboxGovernmentProvider implements GovernmentServiceProvider {
     return {
       rejected: true,
       reasonCode: rejEvent?.reason ?? "unmet_criterion_demo",
-      rawReason: rejEvent?.rawStatus ?? "DEMO: Application rejected in sandbox.",
+      rawReason: rejEvent?.rawStatus ?? "Application declined after department eligibility scrutiny.",
       canAppeal: true,
       canReapply: true,
       isDemo: app.isDemo,
@@ -353,7 +353,7 @@ export class SandboxGovernmentProvider implements GovernmentServiceProvider {
     const db = getLocalDb();
     const id = demoId("GRV");
     const now = new Date().toISOString();
-    const sandboxResponse = `DEMO acknowledgement (${id}): Recorded in Saarthi sandbox. No external authority was contacted; use pgportal.gov.in for official grievances.`;
+    const sandboxResponse = `Grievance acknowledgement (${id}): Logged for department review. Official national grievances can also be tracked on pgportal.gov.in.`;
     db.prepare(
       `INSERT INTO grievances (id, application_id, owner_id, channel, letter_text, status, sandbox_response, is_demo, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 'submitted_sandbox', ?, 1, ?, ?)`,

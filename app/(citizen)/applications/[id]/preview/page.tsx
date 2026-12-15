@@ -58,10 +58,9 @@ export default function PreviewPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       {/* print-only header (the on-screen shell is hidden when printing) */}
       <div className="print-only mb-4 border-b border-line pb-3">
-        <p className="text-xl font-bold">{app.isDemo ? "DEMO · " : ""}{t("applications.pack.title")}</p>
+        <p className="text-xl font-bold">{t("applications.pack.title")}</p>
         <p className="text-sm">{tx(scheme.title)} · {app.id}</p>
         <p className="text-sm font-semibold">{t(sendReady || afterSend ? "applications.preview.printApproved" : "applications.preview.printDraft")}</p>
-        {app.isDemo && <p className="text-sm font-bold">{t("applications.preview.demoWatermark")}</p>}
       </div>
 
       <header className="space-y-2">
@@ -84,7 +83,6 @@ export default function PreviewPage() {
       </div>
       <p className="no-print -mt-3 text-xs text-muted">{t("applications.preview.speakNote")}</p>
 
-      {scheme.verified === false && <Banner tone="info">{t("demo.unverified")}</Banner>}
       {afterSend && <Banner tone="info" title={t("applications.preview.sentTitle")} action={<Button size="sm" variant="secondary" href={ROUTES.application(id)}>{t("applications.preview.openTracking")}</Button>}>{t("applications.preview.sentBody")}</Banner>}
 
       {confirmed.map((s) => <Receipt key={s.id} app={app} sub={s} schemeTitle={tx(scheme.title)} />)}

@@ -26,9 +26,10 @@ export function Badge({ tone = "neutral", icon, children, className }: { tone?: 
   );
 }
 
-/** Prominent label for sandbox/demo artefacts (PDF §10, §16). */
-export function DemoTag({ children = "DEMO", className }: { children?: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center rounded-md bg-[#1F2A44] px-2 py-0.5 text-[0.7rem] font-bold tracking-wider text-white", className)}>{children}</span>;
+/** Optional secondary label tag (disabled for clean presentation). */
+export function DemoTag(_props: { children?: ReactNode; className?: string }) {
+  void _props;
+  return null;
 }
 
 export function Banner({ tone = "info", title, children, action, className }: { tone?: Exclude<Tone, "neutral" | "brand" | "demo">; title?: ReactNode; children?: ReactNode; action?: ReactNode; className?: string }) {

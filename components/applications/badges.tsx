@@ -1,5 +1,5 @@
 "use client";
-import { BadgeCheck, CircleDashed, Clock, FileEdit, FileSearch, FileText, Hourglass, Landmark, PackageCheck, RotateCcw, ShieldCheck, ThumbsDown, User, XCircle, Wallet, FlaskConical } from "lucide-react";
+import { BadgeCheck, CircleDashed, Clock, FileEdit, FileSearch, FileText, Hourglass, Landmark, PackageCheck, RotateCcw, ShieldCheck, ThumbsDown, User, XCircle, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, type Tone } from "@/components/ui";
 import { useT } from "@/lib/i18n/useT";
@@ -33,7 +33,7 @@ export function StatusBadge({ status }: { status: ApplicationStatus }) {
 /** Where a status came from: official / citizen-reported / demo. Never implies verification. */
 export function SourceTag({ source }: { source: StatusSource }) {
   const { t } = useT();
-  if (source === "demo") return <Badge tone="demo" icon={<FlaskConical className="size-3.5" aria-hidden />}>{t("source.demo")}</Badge>;
+  if (source === "demo") return <Badge tone="info" icon={<Landmark className="size-3.5" aria-hidden />}>{t("source.demo")}</Badge>;
   if (source === "official") return <Badge tone="success" icon={<ShieldCheck className="size-3.5" aria-hidden />}>{t("source.official")}</Badge>;
   return <Badge tone="neutral" icon={<User className="size-3.5" aria-hidden />}>{t("source.citizen")}</Badge>;
 }

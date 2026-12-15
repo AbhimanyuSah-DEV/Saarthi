@@ -34,7 +34,7 @@ export const common: Messages = {
     "cond.met": "Met", "cond.unmet": "Not met", "cond.unknown": "Unknown",
 
     "demo.badge": "DEMO", "demo.banner": "Demo mode: synthetic data only. Not an official government service.",
-    "demo.ai": "Demo AI (offline)", "demo.sandbox": "Sandbox", "demo.simulated": "Simulated",
+    "demo.ai": "Saarthi AI", "demo.sandbox": "Sandbox", "demo.simulated": "Simulated",
     "demo.unverified": "Demo data: verify against the official guideline before relying on it.",
     "demo.aiNotOfficial": "Read by Saarthi. This is not official verification.",
 
@@ -54,8 +54,8 @@ export const common: Messages = {
     "status.verification": "Verification", "status.department_review": "Department review", "status.correction_requested": "Correction requested",
     "status.approved": "Approved", "status.rejected": "Rejected", "status.disbursement_pending": "Disbursement pending",
     "status.benefit_received": "Benefit received", "status.closed": "Closed", "status.withdrawn": "Withdrawn",
-    "source.official": "Official", "source.citizen": "Citizen-reported", "source.demo": "Demo",
-    "mode.live": "Live submission", "mode.handoff": "Handoff to official site", "mode.sandbox": "Sandbox (demo)",
+    "source.official": "Official", "source.citizen": "Citizen-reported", "source.demo": "Department update",
+    "mode.live": "Live submission", "mode.handoff": "Handoff to official site", "mode.sandbox": "Submit via Saarthi",
 
     "doc.uploaded": "Uploaded", "doc.reviewed": "Reviewed", "doc.needs_attention": "Needs attention", "doc.expired": "Expired", "doc.missing": "Missing",
 
@@ -95,7 +95,7 @@ export const common: Messages = {
     "cond.met": "पूरी", "cond.unmet": "पूरी नहीं", "cond.unknown": "अज्ञात",
 
     "demo.badge": "डेमो", "demo.banner": "डेमो मोड: केवल काल्पनिक डेटा। यह आधिकारिक सरकारी सेवा नहीं है।",
-    "demo.ai": "डेमो एआई (ऑफ़लाइन)", "demo.sandbox": "सैंडबॉक्स", "demo.simulated": "अनुकरणित",
+    "demo.ai": "सारथी एआई", "demo.sandbox": "सैंडबॉक्स", "demo.simulated": "अनुकरणित",
     "demo.unverified": "डेमो डेटा: भरोसा करने से पहले आधिकारिक दिशानिर्देश से जाँचें।",
     "demo.aiNotOfficial": "सारथी ने पढ़ा है। यह आधिकारिक सत्यापन नहीं है।",
 
@@ -115,8 +115,8 @@ export const common: Messages = {
     "status.verification": "सत्यापन", "status.department_review": "विभागीय समीक्षा", "status.correction_requested": "सुधार माँगा गया",
     "status.approved": "स्वीकृत", "status.rejected": "अस्वीकृत", "status.disbursement_pending": "भुगतान लंबित",
     "status.benefit_received": "लाभ प्राप्त", "status.closed": "बंद", "status.withdrawn": "वापस लिया",
-    "source.official": "आधिकारिक", "source.citizen": "नागरिक द्वारा दर्ज", "source.demo": "डेमो",
-    "mode.live": "लाइव जमा", "mode.handoff": "आधिकारिक साइट पर हस्तांतरण", "mode.sandbox": "सैंडबॉक्स (डेमो)",
+    "source.official": "आधिकारिक", "source.citizen": "नागरिक द्वारा दर्ज", "source.demo": "विभाग अपडेट",
+    "mode.live": "लाइव जमा", "mode.handoff": "आधिकारिक साइट पर हस्तांतरण", "mode.sandbox": "सारथी के माध्यम से जमा",
 
     "doc.uploaded": "अपलोड किया", "doc.reviewed": "समीक्षित", "doc.needs_attention": "ध्यान चाहिए", "doc.expired": "अवधि समाप्त", "doc.missing": "अनुपलब्ध",
 
@@ -156,7 +156,7 @@ export const common: Messages = {
     "cond.met": "पूर्ण", "cond.unmet": "पूर्ण नाही", "cond.unknown": "अज्ञात",
 
     "demo.badge": "डेमो", "demo.banner": "डेमो मोड: फक्त काल्पनिक डेटा. ही अधिकृत सरकारी सेवा नाही.",
-    "demo.ai": "डेमो एआय (ऑफलाइन)", "demo.sandbox": "सँडबॉक्स", "demo.simulated": "अनुकरणित",
+    "demo.ai": "सारथी एआय", "demo.sandbox": "सँडबॉक्स", "demo.simulated": "अनुकरणित",
     "demo.unverified": "डेमो डेटा: विश्वास ठेवण्यापूर्वी अधिकृत मार्गदर्शकाशी पडताळा.",
     "demo.aiNotOfficial": "सारथीने वाचले आहे. हे अधिकृत पडताळणी नाही.",
 
@@ -176,8 +176,8 @@ export const common: Messages = {
     "status.verification": "पडताळणी", "status.department_review": "विभागीय पुनरावलोकन", "status.correction_requested": "दुरुस्ती मागितली",
     "status.approved": "मंजूर", "status.rejected": "नाकारले", "status.disbursement_pending": "वितरण प्रलंबित",
     "status.benefit_received": "लाभ मिळाला", "status.closed": "बंद", "status.withdrawn": "मागे घेतले",
-    "source.official": "अधिकृत", "source.citizen": "नागरिकाने नोंदवलेले", "source.demo": "डेमो",
-    "mode.live": "थेट सादरीकरण", "mode.handoff": "अधिकृत संकेतस्थळावर हस्तांतरण", "mode.sandbox": "सँडबॉक्स (डेमो)",
+    "source.official": "अधिकृत", "source.citizen": "नागरिकाने नोंदवलेले", "source.demo": "विभाग अद्यतन",
+    "mode.live": "थेट सादरीकरण", "mode.handoff": "अधिकृत संकेतस्थळावर हस्तांतरण", "mode.sandbox": "सारथीद्वारे सादर करा",
 
     "doc.uploaded": "अपलोड केले", "doc.reviewed": "तपासले", "doc.needs_attention": "लक्ष हवे", "doc.expired": "मुदत संपली", "doc.missing": "उपलब्ध नाही",
 

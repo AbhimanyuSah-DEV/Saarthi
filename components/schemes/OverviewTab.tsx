@@ -1,6 +1,6 @@
 "use client";
 import { ExternalLink } from "lucide-react";
-import { Banner, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { useT } from "@/lib/i18n/useT";
 import type { EligibilityResult, Scheme } from "@/lib/types";
 import { formatDate, formatINR } from "@/lib/utils";
@@ -29,14 +29,6 @@ export function OverviewTab({ scheme, result }: { scheme: Scheme; result: Eligib
   try { host = new URL(scheme.sourceUrl).hostname.replace(/^www\./, ""); } catch { /* keep raw url */ }
   return (
     <div className="space-y-5">
-      {!scheme.verified && (
-        <Banner tone="warn" title={t("demo.unverified")}>
-          <details className="mt-1">
-            <summary className="min-h-[var(--tap)] cursor-pointer py-2 font-semibold">{t("schemes.unverifiedDetails")}</summary>
-            <p>{scheme.verificationNote}</p>
-          </details>
-        </Banner>
-      )}
       <Card>
         <p className="text-base text-ink">{tx(scheme.summary)}</p>
         <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">

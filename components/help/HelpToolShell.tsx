@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { ArrowLeft, FileSearch, MapPin, ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui";
 import { useT } from "@/lib/i18n/useT";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -18,7 +17,7 @@ const TOOLS: { id: ToolId; href: string; icon: ReactNode }[] = [
 ];
 
 /** Common frame for the three help tools: back link, title, honesty badge, connection state, other tools, low-data switch. */
-export function HelpToolShell({ tool, icon, title, intro, aiLabel, children }: { tool: ToolId; icon: ReactNode; title: string; intro: string; aiLabel?: boolean; children: ReactNode }) {
+export function HelpToolShell({ tool, icon, title, intro, children }: { tool: ToolId; icon: ReactNode; title: string; intro: string; aiLabel?: boolean; children: ReactNode }) {
   const { t } = useT();
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
@@ -32,7 +31,6 @@ export function HelpToolShell({ tool, icon, title, intro, aiLabel, children }: {
           <p className="mt-1 max-w-3xl text-ink/80">{intro}</p>
         </div>
         <div className="flex flex-col items-start gap-2 md:items-end">
-          {aiLabel && <Badge tone="demo">{t("demo.ai")}</Badge>}
           <OfflinePill />
         </div>
       </header>

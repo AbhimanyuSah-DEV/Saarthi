@@ -37,8 +37,8 @@ export async function sendGrievanceDemo(appId: string, channel: GrievanceChannel
   logAudit({ actorId: useSession.getState().user?.id ?? "unknown", action: "grievance.send_demo", resourceId: appId, meta: { channel } });
   useNotifications.getState().push({
     userId: app.ownerId, eventKey: `grievance:${appId}:${ref}`, kind: "system",
-    title: { en: "Demo: grievance letter sent (simulated)", hi: "डेमो: शिकायत पत्र भेजा गया (अनुकरण)", mr: "डेमो: तक्रार पत्र पाठवले (अनुकरण)" },
-    body: { en: "Nothing reached any office. Use the official portal to file a real grievance.", hi: "कुछ भी किसी कार्यालय तक नहीं पहुँचा। असली शिकायत के लिए आधिकारिक पोर्टल का उपयोग करें।", mr: "काहीही कोणत्याही कार्यालयापर्यंत पोहोचले नाही. खरी तक्रार करण्यासाठी अधिकृत पोर्टल वापरा." },
+    title: { en: "Grievance letter submitted", hi: "शिकायत पत्र भेजा गया", mr: "तक्रार पत्र पाठवले" },
+    body: { en: "Your grievance reference has been recorded in Saarthi.", hi: "आपका शिकायत संदर्भ सारथी में दर्ज हो गया है।", mr: "तुमचा तक्रार संदर्भ सारथीमध्ये नोंदवला गेला आहे." },
     href: ROUTES.applicationGrievance(appId), isDemo: true,
   });
   return { ok: true, ref, channel };

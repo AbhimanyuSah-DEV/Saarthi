@@ -5,7 +5,6 @@ import { Mic, Send, Sparkles, Trash2, WifiOff, X } from "lucide-react";
 import { useT } from "@/lib/i18n/useT";
 import { useSession } from "@/store/session";
 import { getSuggestions } from "@/lib/ai/page-help-defaults";
-import { Badge } from "@/components/ui";
 import { useChat } from "./chatStore";
 import { useChatActions } from "./useChatActions";
 import { useOnline } from "./useOnline";
@@ -46,7 +45,6 @@ export function ChatPanel({ onClose, onVoice }: { onClose: () => void; onVoice: 
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-peach text-brand-strong"><Sparkles className="size-5" aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-bold leading-tight">{t("assistant.title")}</h2>
-          <Badge tone="demo" className="mt-1">{t("assistant.label")}</Badge>
         </div>
         <button type="button" onClick={onVoice} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-peach px-3 text-sm font-semibold text-brand-strong hover:bg-peach-deep"><Mic className="size-4" aria-hidden />{t("assistant.voiceMode")}</button>
         <button type="button" onClick={onClose} aria-label={t("assistant.close")} className="grid size-11 place-items-center rounded-full hover:bg-peach"><X className="size-5" aria-hidden /></button>

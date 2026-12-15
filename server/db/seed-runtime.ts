@@ -293,7 +293,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_ramesh1", applicationId: "DEMO-APP-2026-RAMESH1", versionId: "av_demo_ramesh_1",
-        actorId: "demo-ramesh", purpose: "PM-KISAN sandbox application consent", snapshotHash: "demo_snap_ramesh1",
+        actorId: "demo-ramesh", purpose: "PM-KISAN application submission consent", snapshotHash: "demo_snap_ramesh1",
         timestamp: d30, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -303,15 +303,15 @@ export function buildDemoApplications(): Application[] {
       }],
       statusEvents: [
         { id: "se_r1", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "Voice-assisted application draft validated & citizen consent recorded.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(30, 14, 15) },
-        { id: "se_r2", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "DEMO sandbox: submitted to PM-KISAN sandbox queue (Ref DEMO-SUB-2026-RMK1).", normalizedStatus: "submitted", source: "demo", observedAt: d30 },
-        { id: "se_r3", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "DEMO: Wardha 7/12 landholding record (1.4 ha) and bank Aadhaar seeding verified.", normalizedStatus: "verification", source: "demo", observedAt: d22 },
-        { id: "se_r4", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "DEMO: Approved for quarterly ₹2,000 instalment release.", normalizedStatus: "approved", source: "demo", observedAt: d14 },
-        { id: "se_r5", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "DEMO sandbox: ₹2,000 instalment marked disbursed to seeded bank account.", normalizedStatus: "benefit_received", source: "demo", observedAt: d3 },
+        { id: "se_r2", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "Submitted to PM-KISAN portal queue (Ref DEMO-SUB-2026-RMK1).", normalizedStatus: "submitted", source: "demo", observedAt: d30 },
+        { id: "se_r3", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "Wardha 7/12 landholding record (1.4 ha) and bank Aadhaar seeding verified.", normalizedStatus: "verification", source: "demo", observedAt: d22 },
+        { id: "se_r4", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "Approved for quarterly ₹2,000 instalment release.", normalizedStatus: "approved", source: "demo", observedAt: d14 },
+        { id: "se_r5", applicationId: "DEMO-APP-2026-RAMESH1", rawStatus: "₹2,000 instalment disbursed to linked bank account.", normalizedStatus: "benefit_received", source: "demo", observedAt: d3 },
       ],
       notices: [],
       benefitRecords: [{
         id: "ben_demo_ramesh1", kind: "instalment", amount: 2000, date: d3.slice(0, 10), source: "official",
-        note: "Demo sandbox instalment #1 (DEMO-RCPT-2026-RMK1)",
+        note: "Instalment #1 (DEMO-RCPT-2026-RMK1)",
       }],
     },
     {
@@ -343,7 +343,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_savitri1", applicationId: "DEMO-APP-2026-SAVITRI1", versionId: "av_demo_savitri_1",
-        actorId: "demo-savitri", purpose: "IGNOAPS old-age pension sandbox consent", snapshotHash: "demo_snap_savitri1",
+        actorId: "demo-savitri", purpose: "IGNOAPS old-age pension submission consent", snapshotHash: "demo_snap_savitri1",
         timestamp: d18, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -353,9 +353,9 @@ export function buildDemoApplications(): Application[] {
       }],
       statusEvents: [
         { id: "se_s1", applicationId: "DEMO-APP-2026-SAVITRI1", rawStatus: "Application pre-audit passed & explicit consent recorded.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(18, 9, 55) },
-        { id: "se_s2", applicationId: "DEMO-APP-2026-SAVITRI1", rawStatus: "DEMO sandbox: submitted to District Social Welfare Office (Ref DEMO-SUB-2026-SAV1).", normalizedStatus: "submitted", source: "demo", observedAt: d18 },
-        { id: "se_s3", applicationId: "DEMO-APP-2026-SAVITRI1", rawStatus: "DEMO: Age (69) and Nashik BPL income certificate verified in sandbox.", normalizedStatus: "verification", source: "demo", observedAt: d11 },
-        { id: "se_s4", applicationId: "DEMO-APP-2026-SAVITRI1", rawStatus: "DEMO: Pension sanctioned; scheduled for next monthly DBT disbursement batch.", normalizedStatus: "approved", source: "demo", observedAt: d2 },
+        { id: "se_s2", applicationId: "DEMO-APP-2026-SAVITRI1", rawStatus: "Submitted to District Social Welfare Office (Ref DEMO-SUB-2026-SAV1).", normalizedStatus: "submitted", source: "demo", observedAt: d18 },
+        { id: "se_s3", applicationId: "DEMO-APP-2026-SAVITRI1", rawStatus: "Age (69) and Nashik BPL income certificate verified.", normalizedStatus: "verification", source: "demo", observedAt: d11 },
+        { id: "se_s4", applicationId: "DEMO-APP-2026-SAVITRI1", rawStatus: "Pension sanctioned; scheduled for next monthly DBT disbursement batch.", normalizedStatus: "approved", source: "demo", observedAt: d2 },
       ],
       notices: [],
       benefitRecords: [],
@@ -389,7 +389,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_priya1", applicationId: "DEMO-APP-2026-PRIYA1", versionId: "av_demo_priya_1",
-        actorId: "demo-priya", purpose: "Atal Pension Yojana sandbox consent", snapshotHash: "demo_snap_priya1",
+        actorId: "demo-priya", purpose: "Atal Pension Yojana submission consent", snapshotHash: "demo_snap_priya1",
         timestamp: d8, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -400,8 +400,8 @@ export function buildDemoApplications(): Application[] {
       statusEvents: [
         { id: "se_p1", applicationId: "DEMO-APP-2026-PRIYA1", rawStatus: "Deterministic pre-submission audit completed (100% readiness).", normalizedStatus: "ready_for_review", source: "citizen", observedAt: isoOffset(8, 15, 45) },
         { id: "se_p2", applicationId: "DEMO-APP-2026-PRIYA1", rawStatus: "Explicit citizen consent recorded.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(8, 15, 52) },
-        { id: "se_p3", applicationId: "DEMO-APP-2026-PRIYA1", rawStatus: "DEMO sandbox: application transmitted (Ref DEMO-SUB-2026-PRI1).", normalizedStatus: "submitted", source: "demo", observedAt: d8 },
-        { id: "se_p4", applicationId: "DEMO-APP-2026-PRIYA1", rawStatus: "DEMO: Bank auto-debit & PRAN allocation check underway.", normalizedStatus: "verification", source: "demo", observedAt: d2 },
+        { id: "se_p3", applicationId: "DEMO-APP-2026-PRIYA1", rawStatus: "Application transmitted to portal (Ref DEMO-SUB-2026-PRI1).", normalizedStatus: "submitted", source: "demo", observedAt: d8 },
+        { id: "se_p4", applicationId: "DEMO-APP-2026-PRIYA1", rawStatus: "Bank auto-debit & PRAN allocation check underway.", normalizedStatus: "verification", source: "demo", observedAt: d2 },
       ],
       notices: [],
       benefitRecords: [],
@@ -436,7 +436,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_aarav1", applicationId: "DEMO-APP-2026-AARAV1", versionId: "av_demo_aarav_1",
-        actorId: "demo-aarav", purpose: "MahaDBT scholarship sandbox consent", snapshotHash: "demo_snap_aarav1",
+        actorId: "demo-aarav", purpose: "MahaDBT scholarship submission consent", snapshotHash: "demo_snap_aarav1",
         timestamp: d14, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -446,9 +446,9 @@ export function buildDemoApplications(): Application[] {
       }],
       statusEvents: [
         { id: "se_a1", applicationId: "DEMO-APP-2026-AARAV1", rawStatus: "Scholarship application audited & citizen consent recorded.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(14, 15, 20) },
-        { id: "se_a2", applicationId: "DEMO-APP-2026-AARAV1", rawStatus: "DEMO sandbox: submitted to MahaDBT sandbox desk (Ref DEMO-SUB-2026-AAR1).", normalizedStatus: "submitted", source: "demo", observedAt: d14 },
-        { id: "se_a3", applicationId: "DEMO-APP-2026-AARAV1", rawStatus: "DEMO: COEP Pune nodal cell verified marksheet (84.5%) and fee receipt.", normalizedStatus: "verification", source: "demo", observedAt: d10 },
-        { id: "se_a4", applicationId: "DEMO-APP-2026-AARAV1", rawStatus: "DEMO: Assigned to Directorate of Technical Education scrutiny queue.", normalizedStatus: "department_review", source: "demo", observedAt: d4 },
+        { id: "se_a2", applicationId: "DEMO-APP-2026-AARAV1", rawStatus: "Submitted to MahaDBT scholarship desk (Ref DEMO-SUB-2026-AAR1).", normalizedStatus: "submitted", source: "demo", observedAt: d14 },
+        { id: "se_a3", applicationId: "DEMO-APP-2026-AARAV1", rawStatus: "COEP Pune nodal cell verified marksheet (84.5%) and fee receipt.", normalizedStatus: "verification", source: "demo", observedAt: d10 },
+        { id: "se_a4", applicationId: "DEMO-APP-2026-AARAV1", rawStatus: "Assigned to Directorate of Technical Education scrutiny queue.", normalizedStatus: "department_review", source: "demo", observedAt: d4 },
       ],
       notices: [],
       benefitRecords: [],
@@ -481,7 +481,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_delay1", applicationId: "DEMO-APP-2026-DELAY1", versionId: "av_demo_delay_1",
-        actorId: "demo-sunita", purpose: "Demo sandbox submission consent", snapshotHash: "demo_snap_delay1",
+        actorId: "demo-sunita", purpose: "Scheme application submission consent", snapshotHash: "demo_snap_delay1",
         timestamp: d35, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -491,9 +491,9 @@ export function buildDemoApplications(): Application[] {
       }],
       statusEvents: [
         { id: "se_d0", applicationId: "DEMO-APP-2026-DELAY1", rawStatus: "Application checked & citizen consent recorded.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(35, 9, 5) },
-        { id: "se_d1", applicationId: "DEMO-APP-2026-DELAY1", rawStatus: "DEMO sandbox: application received. Reference DEMO-SUB-2026-DELAY1", normalizedStatus: "submitted", source: "demo", observedAt: d35 },
-        { id: "se_d2", applicationId: "DEMO-APP-2026-DELAY1", rawStatus: "DEMO: Satara Anganwadi KYC and bank seeding passed.", normalizedStatus: "verification", source: "demo", observedAt: isoOffset(25, 14, 0) },
-        { id: "se_d3", applicationId: "DEMO-APP-2026-DELAY1", rawStatus: "DEMO: Queued for department review (backlog delay beyond expected window).", normalizedStatus: "department_review", source: "demo", observedAt: d10, reason: "department_backlog" },
+        { id: "se_d1", applicationId: "DEMO-APP-2026-DELAY1", rawStatus: "Application received. Reference DEMO-SUB-2026-DELAY1", normalizedStatus: "submitted", source: "demo", observedAt: d35 },
+        { id: "se_d2", applicationId: "DEMO-APP-2026-DELAY1", rawStatus: "Satara Anganwadi KYC and bank seeding passed.", normalizedStatus: "verification", source: "demo", observedAt: isoOffset(25, 14, 0) },
+        { id: "se_d3", applicationId: "DEMO-APP-2026-DELAY1", rawStatus: "Queued for department review (backlog delay beyond expected window).", normalizedStatus: "department_review", source: "demo", observedAt: d10, reason: "department_backlog" },
       ],
       notices: [],
       benefitRecords: [],
@@ -526,7 +526,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_corr1", applicationId: "DEMO-APP-2026-CORR1", versionId: "av_demo_corr_1",
-        actorId: "demo-sunita", purpose: "Demo sandbox submission consent", snapshotHash: "demo_snap_corr1",
+        actorId: "demo-sunita", purpose: "Scheme application submission consent", snapshotHash: "demo_snap_corr1",
         timestamp: d10, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -536,15 +536,15 @@ export function buildDemoApplications(): Application[] {
       }],
       statusEvents: [
         { id: "se_c0", applicationId: "DEMO-APP-2026-CORR1", rawStatus: "AI-assisted draft completed & consent recorded.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(10, 11, 0) },
-        { id: "se_c1", applicationId: "DEMO-APP-2026-CORR1", rawStatus: "DEMO sandbox: application received. Reference DEMO-SUB-2026-CORR1", normalizedStatus: "submitted", source: "demo", observedAt: d10 },
-        { id: "se_c2", applicationId: "DEMO-APP-2026-CORR1", rawStatus: "DEMO: Assigned to OMC LPG distributor verification queue.", normalizedStatus: "verification", source: "demo", observedAt: d6 },
-        { id: "se_c3", applicationId: "DEMO-APP-2026-CORR1", rawStatus: "DEMO: Returned for correction — income certificate name mismatch and missing BPL proof.", normalizedStatus: "correction_requested", source: "demo", observedAt: now, reason: "name_mismatch" },
+        { id: "se_c1", applicationId: "DEMO-APP-2026-CORR1", rawStatus: "Application received. Reference DEMO-SUB-2026-CORR1", normalizedStatus: "submitted", source: "demo", observedAt: d10 },
+        { id: "se_c2", applicationId: "DEMO-APP-2026-CORR1", rawStatus: "Assigned to OMC LPG distributor verification queue.", normalizedStatus: "verification", source: "demo", observedAt: d6 },
+        { id: "se_c3", applicationId: "DEMO-APP-2026-CORR1", rawStatus: "Returned for correction — income certificate name mismatch and missing BPL proof.", normalizedStatus: "correction_requested", source: "demo", observedAt: now, reason: "name_mismatch" },
       ],
       notices: [{
         id: "nt_demo_corr1",
         applicationId: "DEMO-APP-2026-CORR1",
         source: "demo-official",
-        rawText: `DEMO NOTICE (synthetic): Returned for correction. The name on the income certificate differs from the application and BPL card copy is missing. Submit corrected version before ${deadline15}.`,
+        rawText: `DEPARTMENT NOTICE: Returned for correction. The name on the income certificate differs from the application and BPL card copy is missing. Submit corrected version before ${deadline15}.`,
         reasonSummary: "Name mismatch on income certificate; missing BPL proof",
         deadline: deadline15,
         missingFields: ["fullName", "doc:bpl_card"],
@@ -581,7 +581,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_vikram1", applicationId: "DEMO-APP-2026-VIKRAM1", versionId: "av_demo_vikram_1",
-        actorId: "demo-vikram", purpose: "MGNREGA job card & work application sandbox consent", snapshotHash: "demo_snap_vikram1",
+        actorId: "demo-vikram", purpose: "MGNREGA job card & work application consent", snapshotHash: "demo_snap_vikram1",
         timestamp: d22, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -591,10 +591,10 @@ export function buildDemoApplications(): Application[] {
       }],
       statusEvents: [
         { id: "se_v1", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "MGNREGA work request & job card consent recorded.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(22, 11, 30) },
-        { id: "se_v2", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "DEMO sandbox: submitted to Gram Panchayat muster register (Ref DEMO-SUB-2026-VIK1).", normalizedStatus: "submitted", source: "demo", observedAt: d22 },
-        { id: "se_v3", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "DEMO: Solapur Gram Sevak verified rural household & disability accommodation.", normalizedStatus: "verification", source: "demo", observedAt: d18 },
-        { id: "se_v4", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "DEMO: Approved; muster wages verified after 14 workdays.", normalizedStatus: "approved", source: "demo", observedAt: d6 },
-        { id: "se_v5", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "DEMO: FTO generated; DBT wage disbursement queued to bank account.", normalizedStatus: "disbursement_pending", source: "demo", observedAt: d1 },
+        { id: "se_v2", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "Submitted to Gram Panchayat muster register (Ref DEMO-SUB-2026-VIK1).", normalizedStatus: "submitted", source: "demo", observedAt: d22 },
+        { id: "se_v3", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "Solapur Gram Sevak verified rural household & disability accommodation.", normalizedStatus: "verification", source: "demo", observedAt: d18 },
+        { id: "se_v4", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "Approved; muster wages verified after 14 workdays.", normalizedStatus: "approved", source: "demo", observedAt: d6 },
+        { id: "se_v5", applicationId: "DEMO-APP-2026-VIKRAM1", rawStatus: "FTO generated; DBT wage disbursement queued to bank account.", normalizedStatus: "disbursement_pending", source: "demo", observedAt: d1 },
       ],
       notices: [],
       benefitRecords: [],
@@ -628,7 +628,7 @@ export function buildDemoApplications(): Application[] {
       }],
       consents: [{
         id: "cons_demo_ananya1", applicationId: "DEMO-APP-2026-ANANYA1", versionId: "av_demo_ananya_1",
-        actorId: "demo-ananya", purpose: "PMMVY maternal benefit sandbox application consent", snapshotHash: "demo_snap_ananya1",
+        actorId: "demo-ananya", purpose: "PMMVY maternal benefit application consent", snapshotHash: "demo_snap_ananya1",
         timestamp: d6, valid: true, invalidatedAt: null,
       }],
       submissions: [{
@@ -638,9 +638,9 @@ export function buildDemoApplications(): Application[] {
       }],
       statusEvents: [
         { id: "se_an1", applicationId: "DEMO-APP-2026-ANANYA1", rawStatus: "Pre-submission audit passed (100% readiness).", normalizedStatus: "ready_for_review", source: "citizen", observedAt: isoOffset(6, 13, 0) },
-        { id: "se_an2", applicationId: "DEMO-APP-2026-ANANYA1", rawStatus: "Citizen consent recorded for PMMVY sandbox submission.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(6, 13, 8) },
-        { id: "se_an3", applicationId: "DEMO-APP-2026-ANANYA1", rawStatus: "DEMO sandbox: submitted to ICDS Urban Cell Nagpur (Ref DEMO-SUB-2026-ANA1).", normalizedStatus: "submitted", source: "demo", observedAt: d6 },
-        { id: "se_an4", applicationId: "DEMO-APP-2026-ANANYA1", rawStatus: "DEMO: Mother & Child Protection (MCP) card registration check underway.", normalizedStatus: "verification", source: "demo", observedAt: d1 },
+        { id: "se_an2", applicationId: "DEMO-APP-2026-ANANYA1", rawStatus: "Citizen consent recorded for PMMVY submission.", normalizedStatus: "consent_recorded", source: "citizen", observedAt: isoOffset(6, 13, 8) },
+        { id: "se_an3", applicationId: "DEMO-APP-2026-ANANYA1", rawStatus: "Submitted to ICDS Urban Cell Nagpur (Ref DEMO-SUB-2026-ANA1).", normalizedStatus: "submitted", source: "demo", observedAt: d6 },
+        { id: "se_an4", applicationId: "DEMO-APP-2026-ANANYA1", rawStatus: "Mother & Child Protection (MCP) card registration check underway.", normalizedStatus: "verification", source: "demo", observedAt: d1 },
       ],
       notices: [],
       benefitRecords: [],

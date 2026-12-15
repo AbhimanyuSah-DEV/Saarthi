@@ -15,7 +15,7 @@ export const SCHEMES_MSG: Record<string, Row> = {
   "admin.schemes.reviewer": ["Reviewer", "समीक्षक", "समीक्षक"],
   "admin.schemes.stale": ["Overdue", "समय बीत गया", "मुदत उलटली"],
   "admin.schemes.manage": ["Manage", "प्रबंधित करें", "व्यवस्थापित करा"],
-  "admin.schemes.note": ["Citizen pages still read the built-in catalogue. Review state here is for the demo workflow.", "नागरिक पृष्ठ अब भी अंतर्निहित सूची पढ़ते हैं। यहाँ की समीक्षा स्थिति डेमो प्रक्रिया के लिए है।", "नागरिक पृष्ठे अजूनही अंतर्गत यादी वापरतात. येथील समीक्षा स्थिती डेमो प्रक्रियेसाठी आहे."],
+  "admin.schemes.note": ["Scheme catalogue changes are versioned before publication to preserve active application rules.", "सक्रिय आवेदन नियमों को सुरक्षित रखने के लिए प्रकाशन से पहले योजना सूची के बदलाव संस्करणित किए जाते हैं।", "सक्रिय अर्जांचे नियम जतन ठेवण्यासाठी प्रकाशनापूर्वी योजना यादीतील बदलांची आवृत्ती नोंदवली जाते."],
   "admin.schemes.back": ["Back to schemes", "योजनाओं पर वापस", "योजनांकडे परत"],
   "admin.schemes.notFound": ["Scheme not found", "योजना नहीं मिली", "योजना सापडली नाही"],
   "admin.schemes.draftBadge": ["Draft", "मसौदा", "मसुदा"],

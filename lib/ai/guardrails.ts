@@ -114,7 +114,7 @@ export const ToolCallSchema = z.discriminatedUnion("tool", [
   z.object({ tool: z.literal("explainTracking"), args: z.object({ applicationId: appIdSchema.optional() }) }),
   z.object({ tool: z.literal("summarizeNotice"), args: z.object({ text: z.string().max(4000).optional() }) }),
   z.object({ tool: z.literal("draftGrievance"), args: z.object({ applicationId: appIdSchema.optional() }) }),
-  z.object({ tool: z.literal("findAssistance"), args: z.object({}) }),
+  z.object({ tool: z.literal("findAssistance"), args: z.object({ query: z.string().max(200).optional() }).default({}) }),
   z.object({ tool: z.literal("scamCheck"), args: z.object({ text: z.string().max(2000).optional() }) }),
 ]);
 export type ToolCall = z.infer<typeof ToolCallSchema>;

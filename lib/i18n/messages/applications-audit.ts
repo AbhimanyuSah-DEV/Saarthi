@@ -20,7 +20,7 @@ export const AUDIT_KEYS: Record<string, Tri> = {
   "applications.audit.source": ["Official source", "आधिकारिक स्रोत", "अधिकृत स्रोत"],
   "applications.audit.passedTitle": ["Passed checks ({n})", "सफल जाँचें ({n})", "यशस्वी तपासण्या ({n})"],
   "applications.audit.explainTitle": ["Explain the problems in simple words", "समस्याएँ सरल शब्दों में समझाएँ", "समस्या सोप्या शब्दांत समजावा"],
-  "applications.audit.explainIntro": ["The Demo AI only explains the checks above. It cannot change facts or decide anything.", "डेमो एआई केवल ऊपर की जाँचें समझाता है। यह तथ्य नहीं बदल सकता और कुछ तय नहीं करता।", "डेमो एआय फक्त वरील तपासण्या समजावतो. तो तथ्ये बदलू शकत नाही आणि काही ठरवत नाही."],
+  "applications.audit.explainIntro": ["Saarthi AI only explains the checks above. It cannot change facts or decide anything.", "सारथी एआई केवल ऊपर की जाँचें समझाता है। यह तथ्य नहीं बदल सकता और कुछ तय नहीं करता।", "सारथी एआय फक्त वरील तपासण्या समजावतो. तो तथ्ये बदलू शकत नाही आणि काही ठरवत नाही."],
   "applications.audit.showExplain": ["Explain in simple words", "सरल शब्दों में समझाएँ", "सोप्या शब्दांत समजावा"],
   "applications.audit.hideExplain": ["Hide explanation", "समझाइश छिपाएँ", "स्पष्टीकरण लपवा"],
   "applications.audit.nothingToExplain": ["There is nothing to explain: no rule or document problems were found.", "समझाने को कुछ नहीं: नियम या दस्तावेज़ की कोई समस्या नहीं मिली।", "समजावण्यासारखे काही नाही: नियम किंवा कागदपत्रांची कोणतीही समस्या आढळली नाही."],

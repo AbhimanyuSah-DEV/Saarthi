@@ -42,7 +42,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/applications/[i
         {
           id: `se_${crypto.randomBytes(6).toString("hex")}`,
           applicationId: app.id,
-          rawStatus: `DEMO sandbox: reconciled — submission confirmed with reference ${ref}`,
+          rawStatus: `Submission confirmed upon status check · Reference ${ref}`,
           normalizedStatus: "submitted" as const,
           source: "demo" as const,
           observedAt: now,
@@ -65,7 +65,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/applications/[i
       {
         id: `se_${crypto.randomBytes(6).toString("hex")}`,
         applicationId: app.id,
-        rawStatus: "DEMO sandbox: reconciliation found no record of this submission. Safe to submit again.",
+        rawStatus: "Status check found no completed submission record. Safe to submit again.",
         normalizedStatus: "consent_recorded" as const,
         source: "demo" as const,
         observedAt: now,

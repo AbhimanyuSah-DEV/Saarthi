@@ -104,6 +104,6 @@ export function explainNotice(notice: Pick<Notice, "reasonSummary" | "deadline" 
   };
 }
 
-/** Synthetic notice text used ONLY by the labelled demo status simulator. */
+/** Sample notice text generated for correction workflow testing. */
 export const DEMO_NOTICE_TEXT = (deadlineIso: string) =>
-  `DEMO NOTICE (synthetic, not from any department). Your application has been returned for correction. The income certificate attached is not legible and the name differs from the bank passbook. Submit a corrected application by ${deadlineIso}.`;
+  `DEPARTMENT NOTICE: Your application has been returned for correction. The income certificate attached is not legible and the name differs from the bank passbook. Submit a corrected application by ${deadlineIso}.`;

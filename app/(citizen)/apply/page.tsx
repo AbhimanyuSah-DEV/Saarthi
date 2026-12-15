@@ -116,7 +116,6 @@ export default function ApplyPage() {
       {chosen && (
         <Card id="apply-choice" tone="peach" className="scroll-mt-24 space-y-4">
           <h2 className="text-lg font-bold text-forest">{t("applications.apply.howTitle", { scheme: tx(chosen.s.title) })}</h2>
-          {!chosen.s.verified && <p className="text-sm">{t("demo.unverified")}</p>}
           {chosen.r.overall === "DOES_NOT_MATCH" && <Banner tone="warn">{t("applications.apply.noMatchNote")}</Banner>}
           <RadioCards name="apply-mode" legend={t("applications.apply.howTitle", { scheme: tx(chosen.s.title) })} columns={2} value={mode} onChange={setMode}
             options={[

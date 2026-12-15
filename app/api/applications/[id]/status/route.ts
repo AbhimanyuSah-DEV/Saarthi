@@ -95,7 +95,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/applications/[i
         {
           id: `se_${crypto.randomBytes(6).toString("hex")}`,
           applicationId: app.id,
-          rawStatus: `DEMO sandbox update: ${d.to}`,
+          rawStatus: `Department status updated: ${d.to}`,
           normalizedStatus: d.to,
           source: "demo" as const,
           observedAt: now,

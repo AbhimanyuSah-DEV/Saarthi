@@ -28,7 +28,6 @@ export function Timeline({ app }: { app: Application }) {
         {tl.stages.map((s, i) => {
           const label = s.id === "decision" && DECISION.includes(app.status) ? t(`status.${app.status}`) : t(`applications.stage.${s.id}`);
           const last = s.events[s.events.length - 1];
-          const demoStage = s.id === "submitted" && s.events.some((e) => e.source === "demo");
           return (
             <li key={s.id} className="flex gap-3" aria-current={s.state === "current" ? "step" : undefined}>
               <div className="flex flex-col items-center">
@@ -38,7 +37,6 @@ export function Timeline({ app }: { app: Application }) {
               <div className="min-w-0 flex-1 pb-4">
                 <p className={cn("flex flex-wrap items-center gap-2 font-semibold", s.state === "upcoming" && "text-muted", s.state === "na" && "text-muted line-through")}>
                   {label}
-                  {demoStage && <span className="rounded-full bg-[#1F2A44] px-2 py-0.5 text-[11px] font-bold text-white">DEMO</span>}
                   <span className="sr-only">{t(`applications.track.state.${s.state}`)}</span>
                 </p>
                 {last && (

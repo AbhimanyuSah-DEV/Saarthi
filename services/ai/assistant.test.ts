@@ -155,3 +155,14 @@ describe("message catalogues", () => {
     for (const k of en) { expect(DICT.hi[k], k).toBeTruthy(); expect(DICT.mr[k], k).toBeTruthy(); }
   });
 });
+
+describe("nearby government & affiliated centres in chat", () => {
+  it("returns structured map places for district mentioned in prompt or profile", () => {
+    const r = respond("Locate nearby government centres in Nashik to apply for schemes", base());
+    expect(r.tool).toBe("findAssistance");
+    expect(r.places?.length).toBeGreaterThanOrEqual(3);
+    expect(r.placesDistrict).toBe("Nashik");
+    expect(r.places?.[0].osmEmbedUrl).toContain("openstreetmap.org");
+    expect(r.actions.some((a) => a.href === "/help/assistance")).toBe(true);
+  });
+});

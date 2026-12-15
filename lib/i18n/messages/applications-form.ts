@@ -40,7 +40,7 @@ export const FORM_KEYS: Record<string, Tri> = {
   "applications.mode.manual": ["Fill it myself", "मैं खुद भरूँगा/भरूँगी", "मी स्वतः भरेन"],
   "applications.mode.manualHint": ["See every field and type your answers.", "हर खाना देखें और जवाब खुद लिखें।", "प्रत्येक रकाना पाहा आणि उत्तरे स्वतः लिहा."],
   "applications.mode.ai": ["Guide me with questions", "सवाल पूछकर मदद करें", "प्रश्न विचारून मदत करा"],
-  "applications.mode.aiHint": ["Demo AI asks one question at a time. You approve every answer.", "डेमो एआई एक बार में एक सवाल पूछता है। हर जवाब आप मंज़ूर करते हैं।", "डेमो एआय एकावेळी एक प्रश्न विचारतो. प्रत्येक उत्तर तुम्ही मान्य करता."],
+  "applications.mode.aiHint": ["Saarthi AI asks one question at a time. You approve every answer.", "सारथी एआई एक बार में एक सवाल पूछता है। हर जवाब आप मंज़ूर करते हैं।", "सारथी एआय एकावेळी एक प्रश्न विचारतो. प्रत्येक उत्तर तुम्ही मान्य करता."],
   "applications.mode.liveDisabled": ["Direct government submission is not available yet. No authorised connection exists.", "सरकारी पोर्टल पर सीधा जमा अभी उपलब्ध नहीं है। कोई अधिकृत कनेक्शन नहीं है।", "सरकारी पोर्टलवर थेट सादरीकरण अजून उपलब्ध नाही. अधिकृत जोडणी नाही."],
 
   // list
@@ -76,7 +76,7 @@ export const FORM_KEYS: Record<string, Tri> = {
   "applications.prov.profile": ["From your profile", "आपकी प्रोफ़ाइल से", "तुमच्या प्रोफाइलमधून"],
   "applications.prov.reviewed": ["From your reviewed profile", "आपकी जाँची हुई प्रोफ़ाइल से", "तुमच्या तपासलेल्या प्रोफाइलमधून"],
   "applications.prov.extracted": ["Read from your document (not official verification)", "आपके दस्तावेज़ से पढ़ा (आधिकारिक सत्यापन नहीं)", "तुमच्या कागदपत्रातून वाचले (अधिकृत पडताळणी नाही)"],
-  "applications.prov.ai": ["Suggested by Demo AI, approved by you", "डेमो एआई ने सुझाया, आपने मंज़ूर किया", "डेमो एआयने सुचवले, तुम्ही मान्य केले"],
+  "applications.prov.ai": ["Suggested by Saarthi AI, approved by you", "सारथी एआई ने सुझाया, आपने मंज़ूर किया", "सारथी एआयने सुचवले, तुम्ही मान्य केले"],
   "applications.prov.manual": ["Typed by you", "आपने खुद लिखा", "तुम्ही स्वतः लिहिले"],
 
   // validation errors
@@ -104,8 +104,8 @@ export const FORM_KEYS: Record<string, Tri> = {
   "applications.docs.upload": ["Upload a document", "दस्तावेज़ अपलोड करें", "कागदपत्र अपलोड करा"],
 
   // demo AI form assistant
-  "applications.ai.title": ["Guided form help (Demo AI)", "निर्देशित फ़ॉर्म सहायता (डेमो एआई)", "मार्गदर्शित अर्ज मदत (डेमो एआय)"],
-  "applications.ai.intro": ["Offline demo assistant. It only asks for form fields and never decides eligibility or invents facts. You approve each answer.", "ऑफ़लाइन डेमो सहायक। यह केवल फ़ॉर्म के खाने पूछता है, पात्रता तय नहीं करता और तथ्य नहीं गढ़ता। हर जवाब आप मंज़ूर करते हैं।", "ऑफलाइन डेमो सहाय्यक. तो फक्त अर्जाचे रकाने विचारतो, पात्रता ठरवत नाही आणि तथ्ये रचत नाही. प्रत्येक उत्तर तुम्ही मान्य करता."],
+  "applications.ai.title": ["Guided form help", "निर्देशित फ़ॉर्म सहायता", "मार्गदर्शित अर्ज मदत"],
+  "applications.ai.intro": ["Saarthi AI only asks for form fields and never decides eligibility or invents facts. You approve each answer.", "सारथी एआई केवल फ़ॉर्म के खाने पूछता है, पात्रता तय नहीं करता और तथ्य नहीं गढ़ता। हर जवाब आप मंज़ूर करते हैं।", "सारथी एआय फक्त अर्जाचे रकाने विचारतो, पात्रता ठरवत नाही आणि तथ्ये रचत नाही. प्रत्येक उत्तर तुम्ही मान्य करता."],
   "applications.ai.log": ["Conversation", "बातचीत", "संवाद"],
   "applications.ai.ask": ["Please tell me: {field}", "कृपया बताइए: {field}", "कृपया सांगा: {field}"],
   "applications.ai.options": ["Options: {list}.", "विकल्प: {list}।", "पर्याय: {list}."],

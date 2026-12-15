@@ -2,9 +2,7 @@
 
 Citizen-first, multilingual (**English / हिन्दी / मराठी**) welfare assistance platform for **discovering public welfare schemes, completing adaptive onboarding, collecting reusable documents with Gemini Document Intelligence, preparing & auditing applications, submitting into a persistent Government Sandbox, tracking delays & corrections, and diagnosing systemic barriers**, developed for **CyberStrike 2026 — Root Probe Hackathon**.
 
-> **Important Sandbox & Independence Disclaimer:** Saarthi is an independent prototype, **not** an official government portal. It never guarantees scheme eligibility, approval, or disbursement. All schemes (`76` synthetic entries), citizen personas, government submissions (`DEMO-*`), and status events operate via `GOV_ADAPTER_MODE=sandbox`. No actual Aadhaar verification, DigiLocker connection, real portal credentials, or bank/SMS external transmissions occur without authorized credentials.
-
-Docs: [PRD.md](PRD.md) · [Plan.md](Plan.md) · [progress.md](progress.md) · [docs/tech-stack.md](docs/tech-stack.md) · [docs/CONTRACT.md](docs/CONTRACT.md)
+> **Note:** Saarthi operates using `GOV_ADAPTER_MODE=sandbox` for application tracking and submissions. No actual Aadhaar verification, DigiLocker connection, real portal credentials, or bank/SMS external transmissions occur without authorized credentials.
 
 ---
 

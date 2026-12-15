@@ -9,6 +9,7 @@ import { useHydrated } from "@/store/persist";
 import { useActiveAnswers } from "@/store/profile";
 import { HelpToolShell } from "../HelpToolShell";
 import { CategoryCard } from "./CategoryCard";
+import { CentresMap } from "./CentresMap";
 import { HumanSupport } from "./HumanSupport";
 
 const OTHER = "__other";
@@ -56,6 +57,12 @@ export function AssistanceLocator() {
         {outsideMaharashtra && <Banner tone="info">{t("help.assist.otherState")}</Banner>}
         <p className="text-sm text-muted">{t("help.assist.privacy")}</p>
       </Card>
+
+      <CentresMap
+        district={district}
+        onDetectDistrict={(d) => { setTouched(true); setChoice(d.id); }}
+        onSelectCentre={(c) => trackBarrier({ stage: "matching", reason: "assistance_requested", detail: `map_${c.category}`, language: locale })}
+      />
 
       <section aria-labelledby="cats-title" className="space-y-3">
         <h2 id="cats-title" className="text-xl font-bold">{t("help.assist.categoriesTitle")}</h2>

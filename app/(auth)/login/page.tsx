@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { FlaskConical, LogOut } from "lucide-react";
+import { LogOut, UserCheck } from "lucide-react";
 import { Badge, Banner, Button, Field, Input, Tabs } from "@/components/ui";
 import { Avatar } from "@/components/layout/Avatar";
 import { AuthCard, AuthHeading } from "@/components/auth/AuthParts";
@@ -125,13 +125,12 @@ export default function LoginPage() {
                         <p className="font-semibold leading-tight">{tx(d.label)}</p>
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           <Badge tone={d.user.role === "citizen" ? "brand" : "info"}>{t(`auth.role.${d.user.role}`)}</Badge>
-                          <Badge tone="demo">DEMO</Badge>
                         </div>
                       </div>
                     </div>
                     <p className="flex-1 text-sm text-muted">{tx(d.description)}</p>
                     <p className="text-xs text-muted">{t("auth.login.switchLang", { lang: t(`lang.${d.locale}`) })}</p>
-                    <Button variant="soft" full loading={busyDemo === d.user.id} disabled={busyDemo !== null && busyDemo !== d.user.id} onClick={() => void signInDemo(d)} icon={<FlaskConical className="size-4" aria-hidden />}>
+                    <Button variant="soft" full loading={busyDemo === d.user.id} disabled={busyDemo !== null && busyDemo !== d.user.id} onClick={() => void signInDemo(d)} icon={<UserCheck className="size-4" aria-hidden />}>
                       {t("auth.login.use")}
                     </Button>
                   </li>

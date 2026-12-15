@@ -109,7 +109,7 @@ export function runAudit(input: AuditInput): AuditResult {
     else {
       // Draft scheme criteria are unverified, so a mismatch is a strong warning; verified rules block.
       const sev = scheme.verified ? "blocking" : "warning";
-      push({ ...base, kind: "rule_unmet", severity: sev, status: "fail", evidence: t("applications.audit.ev.ruleUnmet", { observed }) + (scheme.verified ? "" : " " + t("demo.unverified")), nextStep: t("applications.audit.next.ruleUnmet"), vars: { rule, observed } });
+      push({ ...base, kind: "rule_unmet", severity: sev, status: "fail", evidence: t("applications.audit.ev.ruleUnmet", { observed }), nextStep: t("applications.audit.next.ruleUnmet"), vars: { rule, observed } });
     }
   }
   if (scheme.deadline !== "rolling") {

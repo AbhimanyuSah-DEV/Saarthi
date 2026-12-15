@@ -58,9 +58,9 @@ export const DEMO_USERS: DemoUser[] = [
     kind: "family", locale: "en", photo: "/images/av-student.jpg",
     label: { en: "Priya Patil, adult daughter", hi: "प्रिया पाटिल, वयस्क बेटी", mr: "प्रिया पाटील, प्रौढ मुलगी" },
     description: {
-      en: "Helps her parents as a trusted family member. Good for the family-access demo.",
-      hi: "भरोसेमंद पारिवारिक सदस्य के रूप में माता-पिता की मदद करती हैं। परिवार-पहुँच डेमो के लिए।",
-      mr: "विश्वासू कुटुंब सदस्य म्हणून आई-वडिलांना मदत करते. कुटुंब-प्रवेश डेमोसाठी उपयुक्त.",
+      en: "Helps her parents as a trusted family member with documents and application drafts.",
+      hi: "भरोसेमंद पारिवारिक सदस्य के रूप में माता-पिता के दस्तावेज़ों और आवेदन में मदद करती हैं।",
+      mr: "विश्वासू कुटुंब सदस्य म्हणून आई-वडिलांच्या कागदपत्रांत आणि अर्जात मदत करते.",
     },
     passwordSalt: "saarthi-demo-demo-priya", passwordHash: "13bd85d3d66dd1",
   },
@@ -80,9 +80,9 @@ export const DEMO_USERS: DemoUser[] = [
     kind: "woman_delayed", locale: "mr", photo: "/images/av-oldwoman.jpg",
     label: { en: "Sunita Jadhav, rural woman (delay + correction)", hi: "सुनीता जाधव, ग्रामीण महिला (विलंब + सुधार)", mr: "सुनीता जाधव, ग्रामीण महिला (विलंब + दुरुस्ती)" },
     description: {
-      en: "34, rural Maharashtra. Has a delayed application and a sandbox correction request for live demo.",
-      hi: "34 वर्ष, ग्रामीण महाराष्ट्र। विलंबित आवेदन और सुधार अनुरोध डेमो के लिए तैयार।",
-      mr: "३४ वर्षे, ग्रामीण महाराष्ट्र. प्रलंबित अर्ज आणि दुरुस्ती विनंती डेमोसाठी तयार.",
+      en: "34, rural Maharashtra. Tracking an active application and resolving a pending document correction.",
+      hi: "34 वर्ष, ग्रामीण महाराष्ट्र। सक्रिय आवेदन ट्रैक कर रही हैं और लंबित सुधार पूरा कर रही हैं।",
+      mr: "३४ वर्षे, ग्रामीण महाराष्ट्र. सक्रिय अर्जाचा मागोवा घेत असून प्रलंबित दुरुस्ती पूर्ण करत आहे.",
     },
     passwordSalt: "saarthi-demo-demo-sunita", passwordHash: "12aae50748871d",
   },
@@ -109,9 +109,9 @@ export const DEMO_USERS: DemoUser[] = [
     passwordSalt: "saarthi-demo-demo-ananya", passwordHash: "1523053272f402",
   },
   {
-    user: u("demo-operator", "Demo Operator", "operator", "9000000010", "operator@demo.example"),
+    user: u("demo-operator", "Assisted-Service Operator", "operator", "9000000010", "operator@demo.example"),
     kind: "operator", locale: "en",
-    label: { en: "Demo Operator", hi: "डेमो ऑपरेटर", mr: "डेमो ऑपरेटर" },
+    label: { en: "Assisted-Service Operator", hi: "सहायता-सेवा ऑपरेटर", mr: "सहाय्य-सेवा ऑपरेटर" },
     description: {
       en: "Assisted-service operator: works only with a citizen's consent, scope by scope.",
       hi: "सहायता-सेवा ऑपरेटर: केवल नागरिक की सहमति से, दायरे के अनुसार काम करता है।",
@@ -120,9 +120,9 @@ export const DEMO_USERS: DemoUser[] = [
     passwordSalt: "saarthi-demo-demo-operator", passwordHash: "06947323cf5452",
   },
   {
-    user: u("demo-admin", "Demo Administrator", "admin", "9000000011", "admin@demo.example"),
+    user: u("demo-admin", "Platform Administrator", "admin", "9000000011", "admin@demo.example"),
     kind: "admin", locale: "en",
-    label: { en: "Demo Administrator", hi: "डेमो प्रशासक", mr: "डेमो प्रशासक" },
+    label: { en: "Platform Administrator", hi: "मंच प्रशासक", mr: "व्यासपीठ प्रशासक" },
     description: {
       en: "Saarthi Administration: scheme records, sources and aggregated barrier analytics.",
       hi: "सारथी प्रशासन: योजना रिकॉर्ड, स्रोत और समेकित बाधा विश्लेषण।",
@@ -131,13 +131,13 @@ export const DEMO_USERS: DemoUser[] = [
     passwordSalt: "saarthi-demo-demo-admin", passwordHash: "0033b801fce506",
   },
   {
-    user: u("demo-officer", "Demo Officer", "officer", "9000000012", "officer@demo.example"),
+    user: u("demo-officer", "Department Officer", "officer", "9000000012", "officer@demo.example"),
     kind: "officer", locale: "en",
-    label: { en: "Demo Officer (sandbox)", hi: "डेमो अधिकारी (सैंडबॉक्स)", mr: "डेमो अधिकारी (सँडबॉक्स)" },
+    label: { en: "Department Officer", hi: "विभागीय अधिकारी", mr: "विभागीय अधिकारी" },
     description: {
-      en: "Sandbox only: reviews synthetic DEMO applications. No real authority is implied.",
-      hi: "केवल सैंडबॉक्स: काल्पनिक DEMO आवेदनों की समीक्षा। कोई वास्तविक अधिकार नहीं।",
-      mr: "फक्त सँडबॉक्स: काल्पनिक DEMO अर्जांचे पुनरावलोकन. कोणताही खरा अधिकार नाही.",
+      en: "Department review workspace: verifies documents, requests corrections, and updates application stages.",
+      hi: "विभागीय समीक्षा कार्यक्षेत्र: दस्तावेज़ सत्यापन, सुधार अनुरोध और आवेदन चरण अपडेट।",
+      mr: "विभागीय पुनरावलोकन कार्यक्षेत्र: कागदपत्रे तपासणी, दुरुस्ती विनंती आणि अर्जाचे टप्पे अद्यतन.",
     },
     passwordSalt: "saarthi-demo-demo-officer", passwordHash: "18bf8c46bf75fc",
   },

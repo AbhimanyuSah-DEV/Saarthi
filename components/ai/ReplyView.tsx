@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Volume2, Square, TriangleAlert, ShieldAlert } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Navigation, Volume2, Square, TriangleAlert, ShieldAlert } from "lucide-react";
 import type { AssistantReply } from "@/services/ai/assistant";
 import { useT } from "@/lib/i18n/useT";
 import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/voice/speech";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { Badge, Button } from "@/components/ui";
 
 const host = (u: string) => { try { return new URL(u).hostname; } catch { return u; } };
@@ -16,8 +16,11 @@ export function ReplyView({ reply, onNavigate, onConfirm, onDecline, resolved, t
 }) {
   const { t, locale } = useT();
   const [speaking, setSpeaking] = useState(false);
+  const [placeIdx, setPlaceIdx] = useState(0);
   const lines = reply.text.split("\n");
   const canSpeak = typeof window !== "undefined" && isSynthesisSupported();
+  const places = reply.places ?? [];
+  const activePlace = places[placeIdx] ?? places[0];
 
   const toggleSpeak = () => {
     if (speaking) { cancelSpeech(); setSpeaking(false); return; }
@@ -45,6 +48,75 @@ export function ReplyView({ reply, onNavigate, onConfirm, onDecline, resolved, t
         </ul>
       )}
       {reply.unverifiedDemo && <p className="flex items-start gap-1.5 text-xs font-medium text-warn"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />{t("assistant.unverified")}</p>}
+
+      {places.length > 0 && activePlace && (
+        <div className="space-y-2.5 rounded-xl border border-peach-deep bg-canvas p-3">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-forest">
+            <MapPin className="size-3.5 text-brand" aria-hidden />
+            {t("assistant.places.title", { district: reply.placesDistrict ?? activePlace.districtName })}
+          </p>
+
+          <div className="overflow-hidden rounded-lg border border-line bg-white">
+            <iframe
+              key={activePlace.id}
+              title={activePlace.name}
+              src={activePlace.osmEmbedUrl}
+              className={tone === "voice" ? "h-44 w-full border-0" : "h-36 w-full border-0"}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+
+          <ul className="space-y-1.5">
+            {places.map((p, idx) => {
+              const selected = p.id === activePlace.id;
+              return (
+                <li
+                  key={p.id}
+                  className={cn(
+                    "rounded-lg border p-2.5 text-xs transition-colors",
+                    selected ? "border-brand bg-peach/70" : "border-line bg-white",
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-bold text-ink">{p.name}</span>
+                    <Badge tone={p.affiliation === "government" ? "success" : "info"}>
+                      {t(`assistant.places.aff.${p.affiliation}`)}
+                    </Badge>
+                  </div>
+                  <p className="mt-0.5 text-muted">{p.locality} · {p.distanceKm} km</p>
+                  <p className="mt-1 text-ink/85">{p.services}</p>
+                  <p className="mt-1 flex items-center gap-1 text-[11px] text-muted">
+                    <Clock className="size-3 shrink-0" aria-hidden />
+                    {p.hours}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPlaceIdx(idx)}
+                      className={cn(
+                        "rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors",
+                        selected ? "border-brand bg-brand text-white" : "border-line bg-canvas text-ink hover:bg-peach",
+                      )}
+                    >
+                      {t("assistant.places.pinOnMap")}
+                    </button>
+                    <a
+                      href={p.directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md border border-line bg-white px-2 py-1 text-[11px] font-semibold text-brand-strong hover:bg-peach"
+                    >
+                      <Navigation className="size-3" aria-hidden />
+                      {t("assistant.places.directions")}
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       {reply.confirm && !resolved && (
         <div role="group" aria-label={t("assistant.confirmTitle")} className="space-y-2 rounded-xl border border-brand/40 bg-peach p-3">

@@ -60,7 +60,6 @@ export function AuditPanel({ audit }: { audit: AuditResult }) {
       <Card tone="peach" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-bold text-forest"><Bot className="size-5 text-brand" aria-hidden />{t("applications.audit.explainTitle")}</h2>
-          <Badge tone="demo">{t("demo.ai")}</Badge>
         </div>
         <p className="text-sm">{t("applications.audit.explainIntro")}</p>
         <Button variant="secondary" onClick={() => setExplain((v) => !v)} aria-expanded={explain}>{explain ? t("applications.audit.hideExplain") : t("applications.audit.showExplain")}</Button>

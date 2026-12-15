@@ -106,7 +106,7 @@ const M: Record<string, Row> = {
   "schemes.startApplication": ["Start application", "आवेदन शुरू करें", "अर्ज सुरू करा"],
   "schemes.cap.live": ["Live official link", "आधिकारिक लिंक", "अधिकृत लिंक"],
   "schemes.cap.handoff": ["Guided hand-off to the official site", "आधिकारिक साइट तक मार्गदर्शित हस्तांतरण", "अधिकृत साइटपर मार्गदर्शित हस्तांतरण"],
-  "schemes.cap.sandbox": ["Practice (demo) application only", "केवल अभ्यास (डेमो) आवेदन", "फक्त सराव (डेमो) अर्ज"],
+  "schemes.cap.sandbox": ["Online application via Saarthi", "सारथी के माध्यम से ऑनलाइन आवेदन", "सारथीद्वारे ऑनलाइन अर्ज"],
 
   /* ---------- bookmark / compare ---------- */
   "schemes.save": ["Save scheme", "योजना सहेजें", "योजना जतन करा"],

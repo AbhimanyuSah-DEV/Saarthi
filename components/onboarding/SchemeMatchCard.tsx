@@ -23,7 +23,6 @@ export function SchemeMatchCard({ scheme, result }: { scheme: Scheme; result: El
         {!appears && missing.length > 0 && (
           <p className="text-sm"><span className="font-semibold">{t("onboarding.results.needs")}</span> {missing.map((m) => tx(m.ruleText)).join("; ")}</p>
         )}
-        <p className="text-xs text-muted">{t("demo.unverified")}</p>
         <Button href={ROUTES.scheme(scheme.id)} variant="secondary" size="sm" className="mt-auto min-h-[var(--tap)] self-start" iconRight={<ArrowRight className="size-4" aria-hidden />}>
           {t("act.viewDetails")}<span className="sr-only">: {tx(scheme.title)}</span>
         </Button>

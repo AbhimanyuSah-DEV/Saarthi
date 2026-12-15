@@ -55,7 +55,6 @@ export function NoticeResult({ text, result, extractionUncertain, schemeTitle, c
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold">{t("help.notice.summaryTitle")}</h2>
-          <Badge tone="demo">{t("demo.ai")}</Badge>
         </div>
         <ul className="list-disc space-y-1.5 pl-5">{result.summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
         <p className="text-sm text-muted">{t("help.notice.summaryNote")}</p>

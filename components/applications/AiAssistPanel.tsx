@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bot, Check, Mic, Send, Square, X } from "lucide-react";
-import { Badge, Button, Card, Textarea } from "@/components/ui";
+import { Button, Card, Textarea } from "@/components/ui";
 import { useT } from "@/lib/i18n/useT";
 import { useVoiceInput } from "@/components/voice/useVoiceInput";
 import { reportStuck, clearStuck } from "@/lib/ai/stuck";
@@ -82,7 +82,6 @@ export function AiAssistPanel({ appId, schemeId, schema, values, answers, eligib
     <Card className="flex max-h-[80vh] min-h-[22rem] flex-col gap-3 p-4 md:p-5" aria-label={t("applications.ai.title")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-bold text-forest"><Bot className="size-5 text-brand" aria-hidden />{t("applications.ai.title")}</h2>
-        <Badge tone="demo">{t("demo.ai")}</Badge>
       </div>
       <p className="text-sm text-muted">{t("applications.ai.intro")}</p>
       <div className="min-h-32 flex-1 space-y-2 overflow-y-auto pr-1" role="log" aria-live="polite" aria-label={t("applications.ai.log")}>

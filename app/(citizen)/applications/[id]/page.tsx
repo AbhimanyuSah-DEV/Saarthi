@@ -84,7 +84,6 @@ export default function TrackingPage() {
 
       {st.stale && <Banner tone="warn" title={t("applications.track.staleTitle")}>{t("applications.track.staleBody", { days: st.daysSinceUpdate ?? 0 })}</Banner>}
       {st.unknownStatus && <Banner tone="info" title={t("applications.track.unknownTitle")}>{t("applications.track.unknownBody")}</Banner>}
-      {scheme.verified === false && <Banner tone="info">{t("demo.unverified")}</Banner>}
 
       <Card tone="peach" className="space-y-3" aria-labelledby="what-next">
         <h2 id="what-next" className="text-lg font-bold text-forest">{t("applications.track.whatNext")}</h2>

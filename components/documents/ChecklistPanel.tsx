@@ -130,5 +130,5 @@ function ChecklistRow({ item, byScheme, openByDefault }: { item: ChecklistItem; 
 /** Shows the "unverified scheme data" caveat once under the checklist. */
 export function ChecklistCaveat() {
   const { t } = useT();
-  return <Banner tone="info" className="mt-3">{t("documents.checklist.caveat")} {t("demo.unverified")}</Banner>;
+  return <Banner tone="info" className="mt-3">{t("documents.checklist.caveat")}</Banner>;
 }

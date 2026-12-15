@@ -1,6 +1,8 @@
 import type { AiContext, Application, DocType, Locale, ProfileAnswers, Scheme, SchemeCategory, VaultDocument } from "@/lib/types";
 import { SCHEMES, getScheme } from "@/data/schemes.seed";
 import { DOC_CATALOG } from "@/data/documents.catalog";
+import { matchDistrict } from "@/data/assistance-centres";
+import { findDistrictInText, findNearbyCentres, toChatPlaces, type ChatPlace } from "@/data/centres-directory";
 import { evaluateScheme } from "@/lib/eligibility/engine";
 import { buildChecklist, checklistProgress } from "@/lib/eligibility/documents";
 import { profileCompletion } from "@/lib/profile-fields";
@@ -44,6 +46,10 @@ export interface AssistantReply {
   unverifiedDemo: boolean;
   /** text for read-aloud (no bullets / URLs) */
   speakText: string;
+  /** optional nearby government or affiliated assistance centres to render on a map in chat */
+  places?: ChatPlace[];
+  /** human-readable district label for `places` */
+  placesDistrict?: string;
 }
 
 export interface AssistantDeps {
@@ -155,7 +161,7 @@ const TRACK_RE = /status|track|where is my|stuck|delay|pending|taking (so )?long
 const SCAM_RE = /scam|fraud|fake (call|message|sms|link|website|site)|phishing|\botp\b|asking (for )?money|pay (a )?fee|ठग|धोखा|धोखाधड़ी|फर्जी|ओटीपी|पैसे माँग|पैसे मांग|फसवणूक|बनावट (कॉल|संदेश|लिंक)|पैसे मागत/i;
 const NOTICE_RE = /\bnotices?\b|\bletter\b|rejection letter|नोटिस|नोटीस|सूचना पत्र/i;
 const GRIEVANCE_RE = /grievance|complain|complaint|appeal|शिकायत|तक्रार|अपील/i;
-const ASSIST_RE = /in[- ]person|nearby|near me|\bcsc\b|help ?cent(er|re)|assisted|someone to help|talk to (a )?(person|human)|human|helpline|support contact|सहायता केंद्र|मदद केंद्र|किसी से बात|सीएससी|हेल्पलाइन|मदत केंद्र|माणसाशी|कोणीतरी मदत|सामने बैठ|प्रत्यक्ष मदत/i;
+const ASSIST_RE = /in[- ]person|nearby|near me|\bcsc\b|\bsetu\b|seva kendra|aaple sarkar|tehsil|collectorate|help ?cent(er|re)|gov(ernment)? (cent(er|re)|office)|affiliated cent(er|re)|locate (a )?(cent(er|re)|office|map)|map.*cent(er|re)|where (can|to|should) (i )?(go|visit|apply|file|submit).*(offline|in[- ]person|cent(er|re)|office|help|scheme)|assisted|someone to help|talk to (a )?(person|human)|human|helpline|support contact|सहायता केंद्र|मदद केंद्र|सरकारी केंद्र|नजदीकी केंद्र|पास का केंद्र|सेतु केंद्र|कहाँ (जाएँ|जाऊँ|भरें|आवेदन)|किसी से बात|सीएससी|हेल्पलाइन|मदत केंद्र|सरकारी कार्यालय|जवळचे केंद्र|सेतू केंद्र|अर्ज कुठे|कुठे जा|माणसाशी|कोणीतरी मदत|सामने बैठ|प्रत्यक्ष मदत/i;
 const NEXT_RE = /what (should|do) i do next|next step|what next|आगे क्या|पुढे काय/i;
 const HELLO_RE = /^\s*(hi|hello|hey|namaste|namaskar|help|नमस्ते|नमस्कार|हेलो|मदद|मदत)\W*$/i;
 const PROFILE_MISSING_RE = /still (needed|missing)|what (information|answers).{0,20}(missing|needed|left)|missing (answers|information)|और कौन सी जानकारी|कौन से उत्तर बाकी|आणखी कोणती माहिती|कोणती उत्तरे बाकी/i;
@@ -211,7 +217,7 @@ export function routeIntent(raw: string, deps: Pick<AssistantDeps, "ctx">): Inte
   if (SCAM_RE.test(text)) return { kind: "tool", call: { tool: "scamCheck", args: { text: text.slice(0, 2000) } } };
   if (GRIEVANCE_RE.test(text)) return { kind: "tool", call: { tool: "draftGrievance", args: applicationArg(deps.ctx) } };
   if (NOTICE_RE.test(text) && !/notification|सूचनाएँ/i.test(text)) return { kind: "tool", call: { tool: "summarizeNotice", args: {} } };
-  if (ASSIST_RE.test(text)) return { kind: "tool", call: { tool: "findAssistance", args: {} } };
+  if (ASSIST_RE.test(text)) return { kind: "tool", call: { tool: "findAssistance", args: { query: text.slice(0, 200) } } };
   if (NEXT_RE.test(text)) return { kind: "next" };
   if (PROFILE_MISSING_RE.test(text)) return { kind: "profileMissing" };
   if (LABEL_RE.test(text) && /why|meaning|mean|क्यों|मतलब|अर्थ|का/i.test(text)) return { kind: "label" };
@@ -412,8 +418,34 @@ function toolRun(call: ToolCall, b: B, deps: AssistantDeps): AssistantReply {
       const id = call.args.applicationId ?? deps.apps[0]?.id;
       return reply({ tool: "draftGrievance", text: t("assistant.a.grievance"), actions: [id ? act("assistant.act.startGrievance", ROUTES.applicationGrievance(id)) : act("nav.applications", ROUTES.applications)] });
     }
-    case "findAssistance":
-      return reply({ tool: "findAssistance", text: t("assistant.a.assist"), actions: [act("assistant.act.findHelp", ROUTES.helpAssistance), act("assistant.act.assisted", ROUTES.access), act("assistant.act.support", ROUTES.support)] });
+    case "findAssistance": {
+      const q = call.args.query ?? "";
+      const mentioned = q ? findDistrictInText(q) : null;
+      const fromProfile = deps.answers.district?.status === "known" ? matchDistrict(deps.answers.district.value) : null;
+      const dist = mentioned ?? fromProfile;
+      const scheme = findScheme(q, deps.ctx.selectedSchemeId);
+      const centres = findNearbyCentres({
+        districtId: dist?.id ?? null,
+        schemeCategory: scheme?.category,
+        query: q,
+        limit: 4,
+      });
+      const places = toChatPlaces(centres, locale);
+      const districtLabel = dist ? lt(dist.name, locale) : (centres[0] ? lt(centres[0].districtName, locale) : "Pune");
+      const lines = [
+        t("assistant.a.assistPlacesIntro", { district: districtLabel }),
+        ...places.map((p) => `• ${p.name} (${p.locality} · ${p.distanceKm} km) — ${p.services}`),
+        "",
+        t("assistant.a.assist"),
+      ];
+      return reply({
+        tool: "findAssistance",
+        text: lines.join("\n"),
+        places,
+        placesDistrict: districtLabel,
+        actions: [act("assistant.places.fullMap", ROUTES.helpAssistance), act("assistant.act.assisted", ROUTES.access), act("assistant.act.support", ROUTES.support)],
+      });
+    }
     case "scamCheck":
       return reply({ tool: "scamCheck", text: t("assistant.a.scam"), actions: [act("assistant.act.scamCheck", ROUTES.helpScam)] });
     case "navigate": {

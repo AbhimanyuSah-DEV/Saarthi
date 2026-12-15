@@ -4,8 +4,8 @@ import type { Messages } from "../types";
 export const operator: Messages = {
   en: {
     "operator.brand": "Assisted-service workspace",
-    "operator.sandboxTitle": "Demo workspace",
-    "operator.sandboxBody": "Synthetic citizens only. You can see a citizen's information only while they have given you access.",
+    "operator.sandboxTitle": "Assisted-service workspace",
+    "operator.sandboxBody": "Consent-scoped workspace. You can see a citizen's information only while they grant you access.",
     "operator.nav.dashboard": "Dashboard",
     "operator.nav.start": "Start with a code",
 
@@ -39,7 +39,7 @@ export const operator: Messages = {
     "operator.start.rule3": "Everything you do is recorded and the citizen can read it.",
     "operator.start.formTitle": "Enter the citizen's code",
     "operator.start.formHint": "The citizen creates this code in their account under Who can help me.",
-    "operator.start.demoHow": "Demo: log in as a citizen in another browser window, create access for an operator, then enter the code here.",
+    "operator.start.demoHow": "Tip: generate a one-time operator access code in the citizen portal under Who can help me, then enter it here.",
 
     "operator.consent.title": "Confirm consent before you start",
     "operator.consent.body": "{name} has given you access for the following.",
@@ -56,7 +56,7 @@ export const operator: Messages = {
     "operator.session.endedBody": "Nothing about this citizen is shown any more. If you still need to help, ask them to share access again.",
     "operator.banner.working": "Working with {name}'s consent",
     "operator.banner.left": "Access ends in {left}",
-    "operator.banner.simulate": "Demo: citizen stops access",
+    "operator.banner.simulate": "Citizen stops access",
     "operator.banner.end": "End session",
     "operator.profile.hint": "Read this out with the citizen and check it is right. Private answers are hidden.",
     "operator.status.hint": "Tell the citizen where each application stands.",
@@ -105,8 +105,8 @@ export const operator: Messages = {
 
   hi: {
     "operator.brand": "सहायता-सेवा कार्यक्षेत्र",
-    "operator.sandboxTitle": "डेमो कार्यक्षेत्र",
-    "operator.sandboxBody": "केवल नकली नागरिक। नागरिक की जानकारी आप तभी देख सकते हैं जब तक उन्होंने आपको अनुमति दी हो।",
+    "operator.sandboxTitle": "सहायता-सेवा कार्यक्षेत्र",
+    "operator.sandboxBody": "सहमति-आधारित कार्यक्षेत्र। नागरिक की जानकारी आप तभी देख सकते हैं जब तक उन्होंने आपको अनुमति दी हो।",
     "operator.nav.dashboard": "डैशबोर्ड",
     "operator.nav.start": "कोड से शुरू करें",
 
@@ -140,7 +140,7 @@ export const operator: Messages = {
     "operator.start.rule3": "आप जो भी करते हैं वह दर्ज होता है और नागरिक उसे पढ़ सकते हैं।",
     "operator.start.formTitle": "नागरिक का कोड डालें",
     "operator.start.formHint": "नागरिक यह कोड अपने खाते में \"मेरी मदद कौन कर सकता है\" में बनाते हैं।",
-    "operator.start.demoHow": "डेमो: किसी दूसरी ब्राउज़र विंडो में नागरिक के रूप में लॉगिन करें, ऑपरेटर के लिए पहुँच बनाएँ, फिर कोड यहाँ डालें।",
+    "operator.start.demoHow": "सुझाव: नागरिक पोर्टल में \"मेरी मदद कौन कर सकता है\" से एक बार का ऑपरेटर कोड बनाएँ, फिर यहाँ डालें।",
 
     "operator.consent.title": "शुरू करने से पहले सहमति की पुष्टि करें",
     "operator.consent.body": "{name} ने आपको नीचे दिए कामों के लिए पहुँच दी है।",
@@ -157,7 +157,7 @@ export const operator: Messages = {
     "operator.session.endedBody": "इस नागरिक के बारे में अब कुछ नहीं दिखता। मदद जारी रखनी हो तो उनसे दोबारा पहुँच साझा करने को कहें।",
     "operator.banner.working": "आप {name} की सहमति से काम कर रहे हैं",
     "operator.banner.left": "पहुँच {left} में समाप्त होगी",
-    "operator.banner.simulate": "डेमो: नागरिक पहुँच रोकते हैं",
+    "operator.banner.simulate": "नागरिक पहुँच रोकते हैं",
     "operator.banner.end": "सत्र समाप्त करें",
     "operator.profile.hint": "नागरिक के साथ इसे पढ़ें और जाँचें कि सही है। निजी उत्तर छिपे हैं।",
     "operator.status.hint": "नागरिक को बताएँ कि हर आवेदन किस स्थिति में है।",
@@ -206,8 +206,8 @@ export const operator: Messages = {
 
   mr: {
     "operator.brand": "सहाय्य-सेवा कार्यक्षेत्र",
-    "operator.sandboxTitle": "डेमो कार्यक्षेत्र",
-    "operator.sandboxBody": "फक्त बनावट नागरिक. नागरिकाने तुम्हाला प्रवेश दिलेला असेपर्यंतच तुम्ही त्यांची माहिती पाहू शकता.",
+    "operator.sandboxTitle": "सहाय्य-सेवा कार्यक्षेत्र",
+    "operator.sandboxBody": "संमती-आधारित कार्यक्षेत्र. नागरिकाने तुम्हाला प्रवेश दिलेला असेपर्यंतच तुम्ही त्यांची माहिती पाहू शकता.",
     "operator.nav.dashboard": "डॅशबोर्ड",
     "operator.nav.start": "कोडने सुरुवात करा",
 
@@ -241,7 +241,7 @@ export const operator: Messages = {
     "operator.start.rule3": "तुम्ही जे काही करता त्याची नोंद होते आणि नागरिक ती वाचू शकतात.",
     "operator.start.formTitle": "नागरिकाचा कोड टाका",
     "operator.start.formHint": "नागरिक हा कोड त्यांच्या खात्यात \"माझी मदत कोण करू शकतो\" मध्ये तयार करतात.",
-    "operator.start.demoHow": "डेमो: दुसऱ्या ब्राउझर विंडोमध्ये नागरिक म्हणून लॉगिन करा, ऑपरेटरसाठी प्रवेश तयार करा, मग कोड इथे टाका.",
+    "operator.start.demoHow": "टीप: नागरिक पोर्टलमध्ये \"माझी मदत कोण करू शकतो\" मधून एकदाचा ऑपरेटर कोड तयार करा, मग इथे टाका.",
 
     "operator.consent.title": "सुरू करण्यापूर्वी संमतीची खात्री करा",
     "operator.consent.body": "{name} यांनी तुम्हाला खालील कामांसाठी प्रवेश दिला आहे.",
@@ -258,7 +258,7 @@ export const operator: Messages = {
     "operator.session.endedBody": "या नागरिकाबद्दल आता काहीही दिसत नाही. मदत सुरू ठेवायची असल्यास त्यांना पुन्हा प्रवेश द्यायला सांगा.",
     "operator.banner.working": "तुम्ही {name} यांच्या संमतीने काम करत आहात",
     "operator.banner.left": "प्रवेश {left} मध्ये संपेल",
-    "operator.banner.simulate": "डेमो: नागरिक प्रवेश थांबवतात",
+    "operator.banner.simulate": "नागरिक प्रवेश थांबवतात",
     "operator.banner.end": "सत्र संपवा",
     "operator.profile.hint": "नागरिकासोबत हे वाचा आणि बरोबर आहे का ते तपासा. खासगी उत्तरे लपवलेली आहेत.",
     "operator.status.hint": "प्रत्येक अर्ज कोणत्या टप्प्यावर आहे ते नागरिकाला सांगा.",

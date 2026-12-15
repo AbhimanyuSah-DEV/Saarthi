@@ -74,21 +74,58 @@ export function createRecognizer(locale: Locale, h: RecognizerHandlers): Recogni
 
 export interface SpeakOptions { rate?: number; onEnd?: () => void; onError?: () => void; onStart?: () => void }
 
-/** Speak text in the chosen language. Prefers a matching installed voice; falls back to lang tag. */
+let speakTimer: ReturnType<typeof setTimeout> | null = null;
+
+function pickVoice(synth: SpeechSynthesis, locale: Locale, langTag: string) {
+  const voices = synth.getVoices();
+  if (!voices.length) return null;
+  return (
+    voices.find((v) => v.lang.toLowerCase() === langTag.toLowerCase()) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith(locale.toLowerCase())) ??
+    voices.find((v) => locale === "mr" && v.lang.toLowerCase().startsWith("hi")) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith("en-in")) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith("en")) ??
+    voices[0] ??
+    null
+  );
+}
+
+/** Speak text in the chosen language. Prefers a matching installed voice; falls back cleanly to available voice. */
 export function speak(text: string, locale: Locale, opts: SpeakOptions = {}): void {
   if (!isSynthesisSupported() || !text.trim()) { opts.onError?.(); return; }
   const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = SPEECH_LANG[locale];
-  u.rate = opts.rate ?? 1;
-  const voice = synth.getVoices().find((v) => v.lang === u.lang) ?? synth.getVoices().find((v) => v.lang.startsWith(locale));
-  if (voice) u.voice = voice;
-  u.onstart = () => opts.onStart?.();
-  u.onend = () => opts.onEnd?.();
-  u.onerror = () => opts.onError?.();
-  synth.speak(u);
+  if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+
+  const wasBusy = synth.speaking || synth.pending;
+  if (wasBusy) synth.cancel();
+  if (synth.paused) synth.resume();
+
+  const startUtterance = () => {
+    const clean = text.replace(/https?:\/\/\S+/g, "").replace(/[*_`#]/g, "").trim();
+    if (!clean) { opts.onError?.(); return; }
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = SPEECH_LANG[locale];
+    u.rate = opts.rate ?? 1;
+    const voice = pickVoice(synth, locale, u.lang);
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang;
+    }
+    u.onstart = () => opts.onStart?.();
+    u.onend = () => opts.onEnd?.();
+    u.onerror = () => opts.onError?.();
+    synth.speak(u);
+  };
+
+  if (wasBusy) {
+    speakTimer = setTimeout(startUtterance, 40);
+  } else {
+    startUtterance();
+  }
 }
-export const cancelSpeech = () => { if (isSynthesisSupported()) window.speechSynthesis.cancel(); };
+export const cancelSpeech = () => {
+  if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+  if (isSynthesisSupported()) window.speechSynthesis.cancel();
+};
 export const pauseSpeech = () => { if (isSynthesisSupported()) window.speechSynthesis.pause(); };
 export const resumeSpeech = () => { if (isSynthesisSupported()) window.speechSynthesis.resume(); };

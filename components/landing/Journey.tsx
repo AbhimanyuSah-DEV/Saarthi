@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { Badge, Button } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { useT } from "@/lib/i18n/useT";
 import { loginDemo, postLoginPath } from "@/services/auth";
 import { Section } from "./Section";
@@ -28,7 +28,7 @@ export function Journey() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/farmer-turban.jpg" alt={t("landing.story.photoAlt")} width={256} height={536} loading="lazy"
             className="aspect-[3/4] w-full rounded-panel object-cover object-top shadow-card" />
-          <figcaption className="mt-3"><Badge tone="demo">DEMO</Badge> <span className="text-sm text-muted">{t("landing.story.tag")}</span></figcaption>
+          <figcaption className="mt-3"><span className="text-sm text-muted">{t("landing.story.tag")}</span></figcaption>
         </figure>
         <div>
           <ol className="space-y-4">
