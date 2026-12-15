@@ -2,7 +2,7 @@
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Bell, ClipboardList, FileStack, FolderOpen, Headset, Home, Layers, PenSquare, Search, ShieldCheck, UserRound, Users } from "lucide-react";
+import { ArrowLeft, Bell, ClipboardList, FileStack, FolderOpen, Headset, Home, Layers, MapPin, PenSquare, Search, ShieldCheck, UserRound, Users } from "lucide-react";
 import { SidebarNav, BottomNav, type NavItem } from "./SidebarNav";
 import { Logo } from "./Logo";
 import { AccountMenu } from "./AccountMenu";
@@ -42,8 +42,9 @@ export function CitizenShell({ children }: { children: ReactNode }) {
     { href: ROUTES.profile, label: t("nav.profile"), icon: <UserRound className="size-5" /> },
     { href: ROUTES.family, label: t("nav.family"), icon: <Users className="size-5" /> },
     { href: ROUTES.access, label: t("nav.access"), icon: <ShieldCheck className="size-5" /> },
+    { href: ROUTES.helpAssistance, label: t("nav.nearbyCentres"), icon: <MapPin className="size-5" /> },
     { href: ROUTES.notifications, label: t("nav.notifications"), icon: <Bell className="size-5" />, badge: unread },
-    { href: ROUTES.help, label: t("nav.help"), icon: <Headset className="size-5" /> },
+    { href: ROUTES.help, label: t("nav.help"), icon: <Headset className="size-5" />, exclude: [ROUTES.helpAssistance] },
   ];
   const mobile: NavItem[] = [
     { href: ROUTES.dashboard, label: t("nav.home"), icon: <Home className="size-5" />, match: "exact" },

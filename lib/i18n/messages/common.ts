@@ -12,7 +12,7 @@ export const common: Messages = {
     "nav.home": "Home", "nav.schemes": "Schemes", "nav.howItWorks": "How it Works", "nav.impact": "Impact", "nav.support": "Support",
     "nav.login": "Login", "nav.register": "Register", "nav.getStarted": "Get Started", "nav.talk": "Talk to Saarthi", "nav.logout": "Log out",
     "nav.dashboard": "Dashboard", "nav.mySchemes": "My Schemes", "nav.apply": "Apply", "nav.applications": "Applications",
-    "nav.documents": "Documents", "nav.profile": "My Profile", "nav.family": "Family", "nav.access": "Shared access", "nav.notifications": "Notifications",
+    "nav.documents": "Documents", "nav.profile": "My Profile", "nav.family": "Family", "nav.access": "Shared access", "nav.nearbyCentres": "Nearby Centres", "nav.notifications": "Notifications",
     "nav.help": "Help & Support", "nav.needHelp": "Need help?", "nav.menu": "Menu", "nav.more": "More",
     "nav.search": "Search schemes, documents or ask Saarthi…", "nav.account": "Account",
 
@@ -73,7 +73,7 @@ export const common: Messages = {
     "nav.home": "होम", "nav.schemes": "योजनाएँ", "nav.howItWorks": "कैसे काम करता है", "nav.impact": "प्रभाव", "nav.support": "सहायता",
     "nav.login": "लॉगिन", "nav.register": "रजिस्टर करें", "nav.getStarted": "शुरू करें", "nav.talk": "सारथी से बात करें", "nav.logout": "लॉग आउट",
     "nav.dashboard": "डैशबोर्ड", "nav.mySchemes": "मेरी योजनाएँ", "nav.apply": "आवेदन करें", "nav.applications": "आवेदन",
-    "nav.documents": "दस्तावेज़", "nav.profile": "मेरी प्रोफ़ाइल", "nav.family": "परिवार", "nav.access": "साझा पहुँच", "nav.notifications": "सूचनाएँ",
+    "nav.documents": "दस्तावेज़", "nav.profile": "मेरी प्रोफ़ाइल", "nav.family": "परिवार", "nav.access": "साझा पहुँच", "nav.nearbyCentres": "नज़दीकी केंद्र", "nav.notifications": "सूचनाएँ",
     "nav.help": "मदद और सहायता", "nav.needHelp": "मदद चाहिए?", "nav.menu": "मेनू", "nav.more": "और",
     "nav.search": "योजनाएँ, दस्तावेज़ खोजें या सारथी से पूछें…", "nav.account": "खाता",
 
@@ -134,7 +134,7 @@ export const common: Messages = {
     "nav.home": "मुख्यपृष्ठ", "nav.schemes": "योजना", "nav.howItWorks": "कसे काम करते", "nav.impact": "प्रभाव", "nav.support": "मदत",
     "nav.login": "लॉगिन", "nav.register": "नोंदणी करा", "nav.getStarted": "सुरू करा", "nav.talk": "सारथीशी बोला", "nav.logout": "लॉग आउट",
     "nav.dashboard": "डॅशबोर्ड", "nav.mySchemes": "माझ्या योजना", "nav.apply": "अर्ज करा", "nav.applications": "अर्ज",
-    "nav.documents": "कागदपत्रे", "nav.profile": "माझी प्रोफाइल", "nav.family": "कुटुंब", "nav.access": "शेअर केलेला प्रवेश", "nav.notifications": "सूचना",
+    "nav.documents": "कागदपत्रे", "nav.profile": "माझी प्रोफाइल", "nav.family": "कुटुंब", "nav.access": "शेअर केलेला प्रवेश", "nav.nearbyCentres": "जवळची केंद्रे", "nav.notifications": "सूचना",
     "nav.help": "मदत व सहाय्य", "nav.needHelp": "मदत हवी?", "nav.menu": "मेनू", "nav.more": "अधिक",
     "nav.search": "योजना, कागदपत्रे शोधा किंवा सारथीला विचारा…", "nav.account": "खाते",
 

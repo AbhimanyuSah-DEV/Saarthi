@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export interface NavItem { href: string; label: string; icon: ReactNode; badge?: number | string; match?: "exact" | "prefix" }
+export interface NavItem { href: string; label: string; icon: ReactNode; badge?: number | string; match?: "exact" | "prefix"; exclude?: string[] }
 
 export function isActive(pathname: string, item: NavItem) {
+  if (item.exclude?.some((p) => pathname === p || pathname.startsWith(p + "/"))) return false;
   return item.match === "exact" ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 }
 
