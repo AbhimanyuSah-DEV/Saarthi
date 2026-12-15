@@ -1,6 +1,7 @@
 import type { BarrierEvent, BarrierReason, BarrierStage, Locale } from "@/lib/types";
 import { generateSyntheticEvents, DEMO_ANCHOR } from "@/data/synthetic-analytics";
 import { sleep } from "@/lib/utils";
+import { apiJson, canCallApi } from "./api-client";
 
 /**
  * Root-cause analytics service (PRD 4.12, 16).
@@ -194,11 +195,18 @@ export function buildReport(allEvents: AnalyticsEvent[], opts: AnalyticsOptions,
     return { ...c, docType: c.key, missing: cell("missing", miss, k), invalid: cell("invalid", inv, k) };
   }).sort(sortCells);
 
-  // Trends (partition by time bucket for each series)
-  const buckets = [...new Set(events.map((e) => startOfBucket(e.occurredAt, bucket)))].sort();
+  // Trends (partition by time bucket for each series) - precompute event bucket once (O(N))
+  const eventBuckets = events.map((e) => ({ e, b: startOfBucket(e.occurredAt, bucket) }));
+  const buckets = [...new Set(eventBuckets.map((x) => x.b))].sort();
+  const byBucket = new Map<string, AnalyticsEvent[]>();
+  for (const x of eventBuckets) {
+    const arr = byBucket.get(x.b);
+    if (arr) arr.push(x.e);
+    else byBucket.set(x.b, [x.e]);
+  }
   const series = (pred: (e: AnalyticsEvent) => boolean, dedupe: boolean) =>
     partition(buckets.map((b) => {
-      const inB = events.filter((e) => startOfBucket(e.occurredAt, bucket) === b && pred(e));
+      const inB = (byBucket.get(b) ?? []).filter(pred);
       return { key: b, n: dedupe ? new Set(inB.map((e) => e.journey)).size : inB.length };
     }), k);
   const disc = series((e) => e.kind === "stage" && e.stage === "discovery", true);
@@ -331,8 +339,19 @@ export function observedEvents(inp: ObservedInputs): AnalyticsEvent[] {
   return [...stageEvents, ...observedFromBarriers(inp.barriers)];
 }
 
-/** Async API used by the UI: simulated latency so Supabase / a warehouse can replace the body later. */
+/** Async API used by the UI: fetches aggregated, k-suppressed server analytics when signed in as admin, with local fallback. */
 export async function getAnalytics(opts: AnalyticsOptions, observed?: ObservedInputs): Promise<AnalyticsReport> {
+  if (canCallApi()) {
+    const qs = new URLSearchParams({
+      dataset: opts.dataset,
+      k: String(opts.k),
+    });
+    if (opts.rangeDays !== null) qs.set("rangeDays", String(opts.rangeDays));
+    if (opts.filters?.schemeId) qs.set("schemeId", opts.filters.schemeId);
+    if (opts.filters?.language) qs.set("language", opts.filters.language);
+    const res = await apiJson<{ report: AnalyticsReport }>(`/api/analytics/report?${qs.toString()}`);
+    if (res.ok && res.data?.report) return res.data.report;
+  }
   await sleep(250);
   if (opts.dataset === "demo") return buildReport(demoEvents(), opts, DEMO_ANCHOR);
   return buildReport(observed ? observedEvents(observed) : [], opts, new Date().toISOString());

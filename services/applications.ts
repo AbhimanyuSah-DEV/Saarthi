@@ -9,6 +9,7 @@ import { useSession } from "@/store/session";
 import { logAudit } from "@/store/analytics";
 import { isRecommendable } from "@/lib/eligibility/engine";
 import { sleep } from "@/lib/utils";
+import { apiJson, canCallApi } from "./api-client";
 import { runAudit, type AuditResult } from "./audit";
 import { computePrefill, guardStart, type FieldProvenance, type FormValues, type StartGuard } from "./form-core";
 
@@ -29,6 +30,21 @@ export function previewStart(apps: Application[], subjectId: string, schemeId: s
  * recording provenance per field. Duplicate guard: resume an editable draft, block pending / in-flight ones.
  */
 export async function startApplication(schemeId: string, subjectId: string, mode: "manual" | "ai"): Promise<StartResult> {
+  if (canCallApi()) {
+    const res = await apiJson<{ app: Application; resumed: boolean; prefilled: { profile: number; documents: number } }>("/api/applications", {
+      method: "POST",
+      body: JSON.stringify({ schemeId, subjectId, mode }),
+    });
+    if (res.ok) {
+      useApplications.setState((s) => ({
+        apps: [res.data.app, ...s.apps.filter((a) => a.id !== res.data.app.id)],
+      }));
+      return { ok: true, app: res.data.app, resumed: res.data.resumed, prefilled: res.data.prefilled };
+    }
+    if (res.error.code !== "no_browser_api" && res.error.code !== "network_error") {
+      return { ok: false, reason: res.error.code as Exclude<StartResult, { ok: true }>["reason"] };
+    }
+  }
   await sleep(250);
   const scheme = getScheme(schemeId);
   if (!scheme) return { ok: false, reason: "no_scheme" };
@@ -65,14 +81,26 @@ export type SaveOutcome =
 export function saveDraftMerged(appId: string, patch: FormValues, provenance: FieldProvenance, expectedRevision: number, docRefs?: Record<string, string>): SaveOutcome {
   const store = useApplications.getState();
   const first: DraftSaveResult = store.saveDraft(appId, patch, provenance, expectedRevision, docRefs);
-  if (first.ok) return { status: "saved", app: first.app };
-  if (first.reason === "conflict" && first.currentRevision !== undefined) {
+  let out: SaveOutcome;
+  if (first.ok) out = { status: "saved", app: first.app };
+  else if (first.reason === "conflict" && first.currentRevision !== undefined) {
     const mergedDocRefs = docRefs ? { ...currentDocRefs(appId), ...docRefs } : undefined;
     const second = useApplications.getState().saveDraft(appId, patch, provenance, first.currentRevision, mergedDocRefs);
-    if (second.ok) return { status: "merged", app: second.app };
-    return { status: second.reason === "not_found" ? "not_found" : "locked" };
+    out = second.ok ? { status: "merged", app: second.app } : { status: second.reason === "not_found" ? "not_found" : "locked" };
+  } else {
+    out = { status: first.reason === "not_found" ? "not_found" : "locked" };
   }
-  return { status: first.reason === "not_found" ? "not_found" : "locked" };
+  if ((out.status === "saved" || out.status === "merged") && canCallApi()) {
+    void apiJson<{ app: Application }>(`/api/applications/${encodeURIComponent(appId)}/draft`, {
+      method: "PATCH",
+      body: JSON.stringify({ expectedRevision, patch, provenance, ...(docRefs ? { docRefs } : {}) }),
+    }).then((res) => {
+      if (res.ok) {
+        useApplications.setState((s) => ({ apps: s.apps.map((a) => (a.id === appId ? res.data.app : a)) }));
+      }
+    });
+  }
+  return out;
 }
 const currentDocRefs = (appId: string) => {
   const a = useApplications.getState().apps.find((x) => x.id === appId);
@@ -128,6 +156,16 @@ export function approveWithConsent(appId: string, locale: Locale, purpose: strin
   if (!consent) return { ok: false, reason: "not_found" };
   store.addStatusEvent(appId, { rawStatus: "Consent recorded by citizen", normalizedStatus: "consent_recorded", source: "citizen" });
   logAudit({ actorId: user.id, action: "consent.record", resourceId: appId, meta: { snapshot: consent.snapshotHash.slice(0, 8), version: currentAppVersion(g.app).version } });
+  if (canCallApi()) {
+    void apiJson<{ consent: Consent; app: Application }>(`/api/applications/${encodeURIComponent(appId)}/consent`, {
+      method: "POST",
+      body: JSON.stringify({ purpose, locale }),
+    }).then((res) => {
+      if (res.ok) {
+        useApplications.setState((s) => ({ apps: s.apps.map((a) => (a.id === appId ? res.data.app : a)) }));
+      }
+    });
+  }
   return { ok: true, consent };
 }
 

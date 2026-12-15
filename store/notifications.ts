@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AppNotification, Channel, ChannelDelivery, LocalText, NotificationKind, NotificationPrefs } from "@/lib/types";
 import { nowIso, uid } from "@/lib/utils";
+import { apiJson, canCallApi } from "@/services/api-client";
 import { persistOptions, register } from "./persist";
 
 export interface PushInput {
@@ -72,13 +73,37 @@ export const useNotifications = register(
           set({ items: [item, ...items] });
           return item;
         },
-        markRead: (id) => set((s) => ({ items: s.items.map((i) => (i.id === id && !i.readAt ? { ...i, readAt: nowIso() } : i)) })),
-        markUnread: (id) => set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, readAt: null } : i)) })),
-        markAllRead: (userId) => set((s) => ({ items: s.items.map((i) => (i.userId === userId && !i.readAt ? { ...i, readAt: nowIso() } : i)) })),
-        remove: (id) => set((s) => ({ items: s.items.filter((i) => i.id !== id) })),
-        setChannel: (c, enabled) => set((s) => ({ prefs: { ...s.prefs, channels: { ...s.prefs.channels, [c]: enabled } } })),
-        setQuietHours: (q) => set((s) => ({ prefs: { ...s.prefs, quietHours: { ...s.prefs.quietHours, ...q } } })),
-        setFrequency: (frequency) => set((s) => ({ prefs: { ...s.prefs, frequency } })),
+        markRead: (id) => {
+          set((s) => ({ items: s.items.map((i) => (i.id === id && !i.readAt ? { ...i, readAt: nowIso() } : i)) }));
+          if (canCallApi()) void apiJson("/api/notifications", { method: "POST", body: JSON.stringify({ action: "mark_read", id }) });
+        },
+        markUnread: (id) => {
+          set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, readAt: null } : i)) }));
+          if (canCallApi()) void apiJson("/api/notifications", { method: "POST", body: JSON.stringify({ action: "mark_unread", id }) });
+        },
+        markAllRead: (userId) => {
+          set((s) => ({ items: s.items.map((i) => (i.userId === userId && !i.readAt ? { ...i, readAt: nowIso() } : i)) }));
+          if (canCallApi()) void apiJson("/api/notifications", { method: "POST", body: JSON.stringify({ action: "mark_all_read" }) });
+        },
+        remove: (id) => {
+          set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
+          if (canCallApi()) void apiJson("/api/notifications", { method: "POST", body: JSON.stringify({ action: "delete", id }) });
+        },
+        setChannel: (c, enabled) => {
+          set((s) => ({ prefs: { ...s.prefs, channels: { ...s.prefs.channels, [c]: enabled } } }));
+          if (canCallApi()) void apiJson("/api/notifications", { method: "POST", body: JSON.stringify({ action: "update_prefs", prefs: { channels: { [c]: enabled } } }) });
+        },
+        setQuietHours: (q) => {
+          set((s) => {
+            const nextQ = { ...s.prefs.quietHours, ...q };
+            if (canCallApi()) void apiJson("/api/notifications", { method: "POST", body: JSON.stringify({ action: "update_prefs", prefs: { quietHours: nextQ } }) });
+            return { prefs: { ...s.prefs, quietHours: nextQ } };
+          });
+        },
+        setFrequency: (frequency) => {
+          set((s) => ({ prefs: { ...s.prefs, frequency } }));
+          if (canCallApi()) void apiJson("/api/notifications", { method: "POST", body: JSON.stringify({ action: "update_prefs", prefs: { frequency } }) });
+        },
         clearUser: (userId) => set((s) => ({ items: s.items.filter((i) => i.userId !== userId) })),
       }),
       persistOptions<NotificationState>("notifications"),

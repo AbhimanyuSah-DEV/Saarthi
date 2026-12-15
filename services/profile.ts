@@ -9,6 +9,7 @@ import { useProfile } from "@/store/profile";
 import { useNotifications } from "@/store/notifications";
 import { logAudit, trackBarrier } from "@/store/analytics";
 import { useSession } from "@/store/session";
+import { apiJson, canCallApi } from "./api-client";
 import {
   QUESTION_BY_ID, isoDateOk, rawToAnswer, straddles, type AnswerErr, type BuiltAnswer, type Question, type Raw,
 } from "@/data/questions";
@@ -29,17 +30,29 @@ export async function saveAnswer(subjectId: string, x: Question, answer: BuiltAn
   const sub = st.subjects[subjectId];
   if (!sub) return;
   await sleep(0);
+  const entries: { key: string; value?: AnswerValue; status: "known" | "unknown" | "skipped"; provenance?: Provenance; clear?: boolean }[] = [];
   if (answer.status === "known") {
     for (const [key, value] of Object.entries(answer.values)) {
       const prev = sub.answers[key];
       // editing an extracted (document-read) value means the citizen reviewed it
       const provenance: Provenance = opts.provenance ?? (prev?.provenance === "extracted" ? "reviewed" : "self-reported");
       st.setAnswer(subjectId, key, value, "known", provenance);
+      entries.push({ key, value, status: "known", provenance });
     }
-    for (const key of answer.clear) st.clearAnswer(subjectId, key);
+    for (const key of answer.clear) {
+      st.clearAnswer(subjectId, key);
+      entries.push({ key, status: "unknown", clear: true });
+    }
   } else {
     st.markUnanswered(subjectId, x.field, answer.status);
-    for (const key of x.altFields ?? []) st.clearAnswer(subjectId, key);
+    entries.push({ key: x.field, status: answer.status, provenance: "self-reported" });
+    for (const key of x.altFields ?? []) {
+      st.clearAnswer(subjectId, key);
+      entries.push({ key, status: "unknown", clear: true });
+    }
+  }
+  if (canCallApi() && entries.length) {
+    void apiJson("/api/profile/answers", { method: "POST", body: JSON.stringify({ subjectId, entries }) });
   }
 }
 
@@ -62,9 +75,16 @@ export async function saveRaw(subjectId: string, x: Question, raw: Raw, opts: Sa
 /* ------------------------------ onboarding pointer ------------------------------ */
 export function setPointer(subjectId: string, currentQuestionId: string | null, mode?: "manual" | "voice"): void {
   useProfile.getState().setOnboarding(subjectId, mode ? { currentQuestionId, mode } : { currentQuestionId });
+  if (canCallApi()) {
+    void apiJson("/api/profile", { method: "PATCH", body: JSON.stringify({ subjectId, onboarding: mode ? { currentQuestionId, mode } : { currentQuestionId } }) });
+  }
 }
 export function completeOnboarding(subjectId: string): void {
-  useProfile.getState().setOnboarding(subjectId, { currentQuestionId: "review", completedAt: new Date().toISOString() });
+  const completedAt = new Date().toISOString();
+  useProfile.getState().setOnboarding(subjectId, { currentQuestionId: "review", completedAt });
+  if (canCallApi()) {
+    void apiJson("/api/profile", { method: "PATCH", body: JSON.stringify({ subjectId, onboarding: { currentQuestionId: "review", completedAt } }) });
+  }
 }
 
 /* ------------------------------ matching ------------------------------ */
@@ -156,6 +176,9 @@ export async function setProcessingConsent(actorId: string, subjectId: string, g
   await sleep(0);
   useProfile.getState().setConsent(subjectId, given);
   logAudit({ actorId, action: given ? "profile_consent_given" : "profile_consent_withdrawn", resourceId: subjectId });
+  if (canCallApi()) {
+    await apiJson("/api/profile", { method: "PATCH", body: JSON.stringify({ subjectId, consentToProcess: given }) });
+  }
 }
 
 /** Export JSON of one subject's profile (audit-logged). The download itself is a client concern. */
@@ -171,6 +194,9 @@ export async function requestDeletion(actorId: string, subjectId: string): Promi
   await sleep(150);
   useProfile.getState().deleteAnswers(subjectId);
   logAudit({ actorId, action: "profile_answers_deleted", resourceId: subjectId });
+  if (canCallApi()) {
+    await apiJson("/api/profile", { method: "PATCH", body: JSON.stringify({ subjectId, deleteAnswers: true }) });
+  }
 }
 
 /* ------------------------------ life events (PRD §4.10) ------------------------------ */
@@ -246,6 +272,9 @@ export async function applyLifeEvent(actorId: string, subjectId: string, eventId
       href: ROUTES.profile,
     });
   }
+  if (canCallApi()) {
+    await apiJson("/api/profile/life-events", { method: "POST", body: JSON.stringify({ subjectId, eventId, values }) });
+  }
   return { ok: true, changes, before, after };
 }
 
@@ -274,6 +303,21 @@ export async function addFamilyMember(ownerId: string, m: NewMember): Promise<{ 
   st.setAnswers(subject.id, { dob: m.dob, gender: m.gender });
   st.setConsent(subject.id, true);
   logAudit({ actorId: ownerId, action: "family_member_added", resourceId: subject.id, meta: { relationship: m.relationship } });
+  if (canCallApi()) {
+    const res = await apiJson<{ subject: SubjectProfile }>("/api/profile/family", {
+      method: "POST",
+      body: JSON.stringify(m),
+    });
+    if (res.ok) {
+      useProfile.setState((s) => {
+        const next = { ...s.subjects };
+        delete next[subject.id];
+        next[res.data.subject.id] = res.data.subject;
+        return { subjects: next };
+      });
+      return { ok: true, subject: res.data.subject };
+    }
+  }
   return { ok: true, subject: useProfile.getState().subjects[subject.id] };
 }
 
@@ -290,6 +334,9 @@ export async function updateFamilyMember(actorId: string, subjectId: string, pat
   if (patch.dob && isoDateOk(patch.dob)) st.setAnswer(subjectId, "dob", patch.dob, "known", "self-reported");
   if (patch.gender) st.setAnswer(subjectId, "gender", patch.gender, "known", "self-reported");
   logAudit({ actorId, action: "family_member_updated", resourceId: subjectId });
+  if (canCallApi()) {
+    await apiJson("/api/profile/family", { method: "PATCH", body: JSON.stringify({ subjectId, ...patch }) });
+  }
 }
 
 export async function removeFamilyMember(actorId: string, subjectId: string): Promise<void> {
@@ -299,6 +346,9 @@ export async function removeFamilyMember(actorId: string, subjectId: string): Pr
   if (!sub || sub.relationship === "self") return;
   st.removeSubject(subjectId);
   logAudit({ actorId, action: "family_member_removed", resourceId: subjectId });
+  if (canCallApi()) {
+    await apiJson("/api/profile/family", { method: "DELETE", body: JSON.stringify({ subjectId }) });
+  }
 }
 
 /* ------------------------------ barriers (taxonomy codes only) ------------------------------ */

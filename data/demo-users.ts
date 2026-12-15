@@ -12,7 +12,7 @@ import type { Locale, LocalText, SessionUser } from "@/lib/types";
  */
 export const DEMO_PASSWORD_HINT = "Demo@2026";
 
-export type DemoPersonaKind = "farmer" | "senior" | "family" | "operator" | "admin" | "officer";
+export type DemoPersonaKind = "farmer" | "senior" | "student" | "woman_delayed" | "family" | "operator" | "admin" | "officer";
 
 export interface DemoUser {
   user: SessionUser;
@@ -63,6 +63,28 @@ export const DEMO_USERS: DemoUser[] = [
       mr: "विश्वासू कुटुंब सदस्य म्हणून आई-वडिलांना मदत करते. कुटुंब-प्रवेश डेमोसाठी उपयुक्त.",
     },
     passwordSalt: "saarthi-demo-demo-priya", passwordHash: "13bd85d3d66dd1",
+  },
+  {
+    user: u("demo-aarav", "Aarav Kulkarni", "citizen", "9000000004", "aarav.kulkarni@demo.example"),
+    kind: "student", locale: "en", photo: "/images/av-student.jpg",
+    label: { en: "Aarav Kulkarni, college student", hi: "आरव कुलकर्णी, कॉलेज विद्यार्थी", mr: "आरव कुलकर्णी, महाविद्यालयीन विद्यार्थी" },
+    description: {
+      en: "20, engineering student in Pune seeking scholarships. Partially filled profile + marksheet.",
+      hi: "20 वर्ष, पुणे में छात्रवृत्ति की तलाश में विद्यार्थी। आंशिक प्रोफ़ाइल और अंकतालिका।",
+      mr: "२० वर्षे, पुण्यात शिष्यवृत्ती शोधणारा विद्यार्थी. अर्धवट भरलेली प्रोफाइल व गुणपत्रिका.",
+    },
+    passwordSalt: "saarthi-demo-demo-aarav", passwordHash: "1db6722fdc8396",
+  },
+  {
+    user: u("demo-sunita", "Sunita Jadhav", "citizen", "9000000005", "sunita.jadhav@demo.example"),
+    kind: "woman_delayed", locale: "mr", photo: "/images/av-oldwoman.jpg",
+    label: { en: "Sunita Jadhav, rural woman (delay + correction)", hi: "सुनीता जाधव, ग्रामीण महिला (विलंब + सुधार)", mr: "सुनीता जाधव, ग्रामीण महिला (विलंब + दुरुस्ती)" },
+    description: {
+      en: "34, rural Maharashtra. Has a delayed application and a sandbox correction request for live demo.",
+      hi: "34 वर्ष, ग्रामीण महाराष्ट्र। विलंबित आवेदन और सुधार अनुरोध डेमो के लिए तैयार।",
+      mr: "३४ वर्षे, ग्रामीण महाराष्ट्र. प्रलंबित अर्ज आणि दुरुस्ती विनंती डेमोसाठी तयार.",
+    },
+    passwordSalt: "saarthi-demo-demo-sunita", passwordHash: "12aae50748871d",
   },
   {
     user: u("demo-operator", "Demo Operator", "operator", "9000000010", "operator@demo.example"),

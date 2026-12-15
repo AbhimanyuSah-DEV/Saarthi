@@ -5,6 +5,7 @@ import type { ApplicationStatus, LocalText, NotificationKind } from "@/lib/types
 import { DEFAULT_TEMPLATES } from "@/data/notification-templates";
 import { PERMISSIONS, matrixKey, type MatrixRole, type PermissionId } from "@/lib/roles";
 import { nowIso, uid } from "@/lib/utils";
+import { apiJson, canCallApi } from "@/services/api-client";
 import { persistOptions, register } from "./persist";
 
 export interface OfficerEvent { id: string; at: string; actor: string; kind: "verify" | "approve" | "reject" | "correction" | "escalate"; status: ApplicationStatus; note?: string }
@@ -27,10 +28,16 @@ interface AdminConfigState {
 export const useAdminConfig = register(
   create<AdminConfigState>()(
     persist(
-      (set) => ({
+      (set, get) => ({
         templates: {}, officer: {}, roleOverrides: {},
-        setTemplate: (kind, title, body) => set((s) => ({ templates: { ...s.templates, [kind]: { title, body, updatedAt: nowIso() } } })),
-        resetTemplate: (kind) => set((s) => { const t = { ...s.templates }; delete t[kind]; return { templates: t }; }),
+        setTemplate: (kind, title, body) => {
+          set((s) => ({ templates: { ...s.templates, [kind]: { title, body, updatedAt: nowIso() } } }));
+          if (canCallApi()) void apiJson("/api/admin/overview", { method: "POST", body: JSON.stringify({ action: "save_templates", templates: get().templates }) });
+        },
+        resetTemplate: (kind) => {
+          set((s) => { const t = { ...s.templates }; delete t[kind]; return { templates: t }; });
+          if (canCallApi()) void apiJson("/api/admin/overview", { method: "POST", body: JSON.stringify({ action: "save_templates", templates: get().templates }) });
+        },
         recordOfficer: (id, patch, ev) =>
           set((s) => {
             const cur = s.officer[id] ?? { events: [] };
@@ -39,8 +46,12 @@ export const useAdminConfig = register(
         toggleRole: (role, perm, value) => {
           if (PERMISSIONS.find((p) => p.id === perm)?.locked) return;
           set((s) => ({ roleOverrides: { ...s.roleOverrides, [matrixKey(role, perm)]: value } }));
+          if (canCallApi()) void apiJson("/api/admin/overview", { method: "POST", body: JSON.stringify({ action: "save_roles", roleOverrides: get().roleOverrides }) });
         },
-        resetRoles: () => set({ roleOverrides: {} }),
+        resetRoles: () => {
+          set({ roleOverrides: {} });
+          if (canCallApi()) void apiJson("/api/admin/overview", { method: "POST", body: JSON.stringify({ action: "save_roles", roleOverrides: {} }) });
+        },
         reset: () => set({ templates: {}, officer: {}, roleOverrides: {} }),
       }),
       persistOptions<AdminConfigState>("admin-config"),

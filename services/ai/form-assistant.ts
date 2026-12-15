@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AnswerValue, FormField, FormSchema, Locale, ProfileAnswers } from "@/lib/types";
 import { translate } from "@/lib/i18n";
 import { lt, maskId, sleep } from "@/lib/utils";
+import { apiJson, canCallApi } from "../api-client";
 import { normaliseDate, validateField, visibleFields, isEmpty, type FormValues } from "../form-core";
 
 /**
@@ -38,6 +39,10 @@ export interface AssistantContext {
   answers: ProfileAnswers;
   /** field the assistant just asked about; defaults to the next missing one */
   askedFieldId?: string | null;
+  /** scheme identifier used when calling the server-side AI form endpoint */
+  schemeId?: string;
+  /** optional subject identifier */
+  subjectId?: string;
 }
 
 const t = (l: Locale, k: string, v?: Record<string, string | number>) => translate(l, k, v);
@@ -144,6 +149,24 @@ const shown = (f: FormField, v: AnswerValue | undefined, locale: Locale) =>
  * The caller shows the diff and only applies it after the user accepts.
  */
 export async function respond(userText: string, ctx: AssistantContext): Promise<AssistantReply> {
+  if (canCallApi() && ctx.schemeId) {
+    const res = await apiJson<AssistantReply>("/api/ai/form", {
+      method: "POST",
+      body: JSON.stringify({
+        userText,
+        schemeId: ctx.schemeId,
+        templateId: ctx.schema.id,
+        form: ctx.form,
+        locale: ctx.locale,
+        askedFieldId: ctx.askedFieldId ?? null,
+        subjectId: ctx.subjectId,
+      }),
+    });
+    if (res.ok) {
+      const checked = AssistantReplySchema.safeParse(res.data);
+      if (checked.success) return checked.data;
+    }
+  }
   await sleep(350);
   const { locale } = ctx;
   const reply = (r: AssistantReply) => AssistantReplySchema.parse(r);

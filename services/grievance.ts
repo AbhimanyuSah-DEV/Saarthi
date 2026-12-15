@@ -5,6 +5,7 @@ import { useNotifications } from "@/store/notifications";
 import { useSession } from "@/store/session";
 import { ROUTES } from "@/lib/routes";
 import { demoRef, sleep } from "@/lib/utils";
+import { apiJson, canCallApi } from "./api-client";
 
 export type GrievanceChannel = "portal" | "email" | "whatsapp";
 export const GRIEVANCE_CHANNELS: GrievanceChannel[] = ["portal", "email", "whatsapp"];
@@ -19,6 +20,16 @@ export async function sendGrievanceDemo(appId: string, channel: GrievanceChannel
   const body = text.trim();
   if (body.length < 20) return { ok: false, reason: "empty" };
   if (body.length > MAX_LETTER) return { ok: false, reason: "too_long" };
+  if (canCallApi()) {
+    const res = await apiJson<{ grievance: { id: string } }>(`/api/applications/${encodeURIComponent(appId)}/grievance`, {
+      method: "POST",
+      body: JSON.stringify({ channel, letterText: body }),
+    });
+    if (res.ok) {
+      return { ok: true, ref: res.data.grievance.id, channel };
+    }
+    if (res.error.code === "not_found") return { ok: false, reason: "not_found" };
+  }
   const app = useApplications.getState().apps.find((a) => a.id === appId);
   if (!app) return { ok: false, reason: "not_found" };
   await sleep(900);

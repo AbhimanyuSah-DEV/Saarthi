@@ -8,6 +8,7 @@ import { logAudit, trackBarrier } from "@/store/analytics";
 import { useSession } from "@/store/session";
 import { ROUTES } from "@/lib/routes";
 import { sleep } from "@/lib/utils";
+import { apiJson, canCallApi } from "./api-client";
 import { DEMO_NOTICE_TEXT, parseNoticeText, type ExtractedNotice } from "./notice";
 import { benefitReminders } from "./tracking-core";
 
@@ -63,6 +64,19 @@ const TITLES: Record<string, { kind: NotificationKind; title: LocalText; body: L
 };
 
 export async function runSimulatorStep(appId: string, to: ApplicationStatus): Promise<boolean> {
+  if (canCallApi()) {
+    const res = await apiJson<{ app: Application }>(`/api/applications/${encodeURIComponent(appId)}/status`, {
+      method: "POST",
+      body: JSON.stringify({ kind: "simulate", to }),
+    });
+    if (res.ok) {
+      useApplications.setState((s) => ({ apps: s.apps.map((a) => (a.id === appId ? res.data.app : a)) }));
+      const n = TITLES[to];
+      const count = res.data.app.statusEvents.length;
+      if (n) notify(res.data.app, `status:${appId}:${to}:${count}`, n.kind, n.title, n.body, to === "correction_requested" ? ROUTES.applicationCorrection(appId) : undefined);
+      return true;
+    }
+  }
   await sleep(350);
   const app = getApp(appId);
   if (!app || !simulatorSteps(app).some((s) => s.to === to)) return false;
@@ -91,6 +105,12 @@ export function reportCitizenUpdate(appId: string, input: { status: ApplicationS
   if (!getApp(appId) || raw.length < 3 || raw.length > 400 || !CITIZEN_STATUS_CHOICES.includes(input.status)) return { ok: false };
   useApplications.getState().addStatusEvent(appId, { rawStatus: raw, normalizedStatus: input.status, source: "citizen", reason: input.reason?.trim() || undefined });
   logAudit({ actorId: actorId(), action: "status.citizen_reported", resourceId: appId, meta: { status: input.status } });
+  if (canCallApi()) {
+    void apiJson<{ app: Application }>(`/api/applications/${encodeURIComponent(appId)}/status`, {
+      method: "POST",
+      body: JSON.stringify({ kind: "citizen_report", status: input.status, rawText: raw, reason: input.reason }),
+    });
+  }
   return { ok: true };
 }
 
@@ -107,6 +127,9 @@ export function withdrawApplication(appId: string): { ok: boolean } {
   if (!app || canWithdraw(app) !== "yes") return { ok: false };
   useApplications.getState().withdraw(appId);
   logAudit({ actorId: actorId(), action: "status.withdraw", resourceId: appId });
+  if (canCallApi()) {
+    void apiJson(`/api/applications/${encodeURIComponent(appId)}?action=withdraw`, { method: "DELETE" });
+  }
   return { ok: true };
 }
 
@@ -118,6 +141,12 @@ export function importNotice(appId: string, n: ExtractedNotice): Notice | null {
   const app = getApp(appId) as Application;
   for (const code of n.codes.length ? n.codes : ["other"]) trackBarrier({ stage: "correction", reason: "correction_reason", schemeId: app.schemeId, detail: code, language });
   logAudit({ actorId: actorId(), action: "notice.import", resourceId: appId });
+  if (canCallApi()) {
+    void apiJson(`/api/applications/${encodeURIComponent(appId)}/correction`, {
+      method: "POST",
+      body: JSON.stringify({ action: "import_notice", rawText: n.rawText }),
+    });
+  }
   return notice;
 }
 
@@ -135,6 +164,14 @@ export function startCorrection(appId: string, notice: Notice | null): { ok: boo
   const codes = notice ? parseNoticeText(notice.rawText, getFormSchema(getScheme(app.schemeId)?.templateId ?? "generic")).codes : [];
   for (const code of codes.length ? codes : ["other"]) trackBarrier({ stage: "correction", reason: "correction_reason", schemeId: app.schemeId, detail: `fix_${code}`, language });
   logAudit({ actorId: actorId(), action: "correction.start", resourceId: appId, meta: { version: v.version } });
+  if (canCallApi()) {
+    void apiJson<{ app: Application }>(`/api/applications/${encodeURIComponent(appId)}/correction`, {
+      method: "POST",
+      body: JSON.stringify({ action: "start_revision" }),
+    }).then((res) => {
+      if (res.ok) useApplications.setState((s) => ({ apps: s.apps.map((a) => (a.id === appId ? res.data.app : a)) }));
+    });
+  }
   return { ok: true, created: true, version: v.version };
 }
 
@@ -144,6 +181,19 @@ export function recordBenefit(appId: string, r: Omit<BenefitRecord, "id">): { ok
   if (r.amount !== null && (!Number.isFinite(r.amount) || r.amount < 0)) return { ok: false };
   useApplications.getState().addBenefitRecord(appId, r);
   logAudit({ actorId: actorId(), action: "benefit.record", resourceId: appId, meta: { kind: r.kind, source: r.source } });
+  if (canCallApi()) {
+    void apiJson(`/api/applications/${encodeURIComponent(appId)}/status`, {
+      method: "POST",
+      body: JSON.stringify({
+        kind: "benefit_record",
+        recordKind: r.kind,
+        amount: r.amount,
+        date: r.date.slice(0, 10),
+        source: r.source,
+        note: r.note,
+      }),
+    });
+  }
   return { ok: true };
 }
 

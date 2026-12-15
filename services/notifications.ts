@@ -10,6 +10,7 @@ import { useApplications } from "@/store/applications";
 import { useDocuments } from "@/store/documents";
 import { useProfile } from "@/store/profile";
 import { DRAFT_STATUSES } from "@/services/dashboard";
+import { apiJson, canCallApi } from "./api-client";
 
 /**
  * Notification templates + reminder scan (PRD §4.9). Every message says WHAT happened, WHY it matters and ONE next action
@@ -163,6 +164,16 @@ export const notifyRenewal = (userId: string, a: Parameters<typeof templates.ren
 
 /** Demo action: creates one clearly labelled test notification (goes through prefs, so an opt-out is honoured). */
 export async function sendTestNotification(userId: string): Promise<AppNotification | null> {
+  if (canCallApi()) {
+    const res = await apiJson<{ items: AppNotification[] }>("/api/notifications", {
+      method: "POST",
+      body: JSON.stringify({ action: "send_test" }),
+    });
+    if (res.ok && res.data.items.length) {
+      useNotifications.setState({ items: res.data.items });
+      return res.data.items[0];
+    }
+  }
   await sleep(150);
   return push(userId, templates.test(uid("t")));
 }

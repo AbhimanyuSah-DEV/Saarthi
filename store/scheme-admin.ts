@@ -5,6 +5,7 @@ import type { LocalText, Scheme, SchemePublication } from "@/lib/types";
 import { SCHEMES } from "@/data/schemes.seed";
 import { canTransition, validatePublish, type PublishError } from "@/lib/scheme-workflow";
 import { nowIso, uid } from "@/lib/utils";
+import { apiJson, canCallApi } from "@/services/api-client";
 import { persistOptions, register } from "./persist";
 
 /**
@@ -66,6 +67,14 @@ interface SchemeAdminState {
 }
 
 const history = (actor: string, action: HistoryEntry["action"], version: number, note?: string): HistoryEntry => ({ id: uid("sh"), at: nowIso(), actor, action, version, note });
+const syncSchemeRecord = (schemeId: string, record: SchemeRecord | undefined) => {
+  if (record && canCallApi()) {
+    void apiJson("/api/admin/overview", {
+      method: "POST",
+      body: JSON.stringify({ action: "save_scheme_record", schemeId, record }),
+    });
+  }
+};
 
 export const useSchemeAdmin = register(
   create<SchemeAdminState>()(
@@ -81,18 +90,22 @@ export const useSchemeAdmin = register(
           set((s) => ({ records: { ...s.records, [schemeId]: rec } }));
           return rec;
         },
-        saveDraft: (schemeId, draft, actor) =>
+        saveDraft: (schemeId, draft, actor) => {
           set((s) => {
             const rec = s.records[schemeId] ?? (SCHEMES.find((x) => x.id === schemeId) ? fromSeed(SCHEMES.find((x) => x.id === schemeId) as Scheme) : null);
             if (!rec) return s;
             return { records: { ...s.records, [schemeId]: { ...rec, draft, history: [...rec.history, history(actor, "draft_saved", rec.version + 1)] } } };
-          }),
-        discardDraft: (schemeId, actor) =>
+          });
+          syncSchemeRecord(schemeId, get().records[schemeId]);
+        },
+        discardDraft: (schemeId, actor) => {
           set((s) => {
             const rec = s.records[schemeId];
             if (!rec?.draft) return s;
             return { records: { ...s.records, [schemeId]: { ...rec, draft: null, history: [...rec.history, history(actor, "draft_discarded", rec.version)] } } };
-          }),
+          });
+          syncSchemeRecord(schemeId, get().records[schemeId]);
+        },
         publish: (schemeId, review, actor) => {
           const rec = get().ensure(schemeId);
           if (!rec) return { ok: false, errors: ["transition"] };
@@ -112,12 +125,14 @@ export const useSchemeAdmin = register(
               },
             },
           }));
+          syncSchemeRecord(schemeId, get().records[schemeId]);
           return { ok: true };
         },
         setState: (schemeId, to, actor, note) => {
           const rec = get().ensure(schemeId);
           if (!rec || !canTransition(rec.publication, to)) return { ok: false, errors: ["transition"] };
           set((s) => ({ records: { ...s.records, [schemeId]: { ...rec, publication: to, history: [...rec.history, history(actor, to, rec.version, note)] } } }));
+          syncSchemeRecord(schemeId, get().records[schemeId]);
           return { ok: true };
         },
         reset: () => set({ records: {} }),

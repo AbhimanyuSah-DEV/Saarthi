@@ -13,6 +13,7 @@ import { processBatch, vaultDocsFor, makeItem, type FileProgress } from "@/servi
 import { useNotifications } from "@/store/notifications";
 import { useProfile } from "@/store/profile";
 import { ROUTES } from "@/lib/routes";
+import { apiJson, canCallApi } from "./api-client";
 
 /**
  * Consent-scoped access service (PRD 4.11). Async over the stores so Supabase (+RLS) can replace it later.
@@ -63,6 +64,19 @@ export async function createGrant(user: SessionUser, input: NewGrant): Promise<C
     granteeContact: contact, scopes: input.scopes, purpose: input.purpose.trim().slice(0, 200),
     durationHours: input.durationHours, notifyScopes: input.notifyScopes,
   };
+  if (canCallApi()) {
+    const res = await apiJson<{ grant: AccessGrant }>("/api/access/grants", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    if (res.ok) {
+      useAccess.setState((s) => ({ grants: [res.data.grant, ...s.grants] }));
+      return { ok: true, grant: res.data.grant };
+    }
+    if (res.error.code !== "no_browser_api" && res.error.code !== "network_error") {
+      return { ok: false, error: (res.error.code.replace("invalid_", "") as "scopes" | "purpose" | "contact" | "label" | "subject") };
+    }
+  }
   const grant = useAccess.getState().create(create);
   audit(user.id, "access.grant.created", grant.id, { kind: grant.granteeKind, scopes: grant.scopes.join(","), hours: input.durationHours });
   return { ok: true, grant };
@@ -74,6 +88,9 @@ export async function revokeGrant(user: SessionUser, grantId: string): Promise<b
   if (!g || g.grantorId !== user.id || g.revokedAt) return false;
   useAccess.getState().revoke(grantId);
   audit(user.id, "access.grant.revoked", grantId, { kind: g.granteeKind });
+  if (canCallApi()) {
+    await apiJson(`/api/access/grants/${encodeURIComponent(grantId)}`, { method: "DELETE" });
+  }
   return true;
 }
 
@@ -96,6 +113,21 @@ export async function claimInvite(user: SessionUser, rawCode: string): Promise<C
   if (nowMs - attempts.since > 60_000) { attempts.n = 0; attempts.since = nowMs; }
   if (attempts.n >= 5) return { ok: false, reason: "too_many" };
   if (!isInviteCodeShape(rawCode)) { attempts.n += 1; return { ok: false, reason: "bad_format" }; }
+  if (canCallApi()) {
+    const res = await apiJson<{ grant: AccessGrant }>("/api/access/claim", {
+      method: "POST",
+      body: JSON.stringify({ code: rawCode }),
+    });
+    if (res.ok) {
+      useAccess.setState((s) => ({
+        grants: [res.data.grant, ...s.grants.filter((x) => x.id !== res.data.grant.id)],
+      }));
+      return { ok: true, grant: res.data.grant };
+    }
+    if (res.error.code !== "no_browser_api" && res.error.code !== "network_error") {
+      return { ok: false, reason: res.error.code as ClaimFailure | "bad_format" | "too_many" };
+    }
+  }
   const res = useAccess.getState().claim(rawCode, user);
   if (!res.ok) { attempts.n += 1; audit(user.id, "access.invite.rejected", null, { reason: res.reason }); return res; }
   attempts.n = 0;

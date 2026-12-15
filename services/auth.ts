@@ -8,6 +8,8 @@ import { STORAGE_PREFIX } from "@/store/persist";
 import { useProfile } from "@/store/profile";
 import { useSession } from "@/store/session";
 import { logAudit } from "@/store/analytics";
+import { apiJson, canCallApi } from "./api-client";
+import { hydrateFromServer } from "./sync";
 
 /**
  * MOCK authentication service (frontend phase). Same async surface a real backend (Supabase Auth) would expose.
@@ -176,7 +178,11 @@ function startSession(user: SessionUser): void {
 
 export async function logout(): Promise<void> {
   const user = useSession.getState().user;
-  await sleep(150);
+  if (canCallApi()) {
+    await apiJson("/api/auth/logout", { method: "POST" });
+  } else {
+    await sleep(150);
+  }
   if (user) logAudit({ actorId: user.id, action: "auth.logout" });
   useSession.getState().logout();
 }
@@ -240,6 +246,38 @@ function validateRequest(req: OtpRequest): AuthErrorCode | null {
 
 /** Sends (simulates) an OTP. Enforces cooldown + 3 sends / 15 min per target. */
 export async function requestOtp(req: OtpRequest): Promise<AuthResult<PendingOtp>> {
+  if (canCallApi()) {
+    const res = await apiJson<{ challenge: PendingOtp }>("/api/auth/otp/request", {
+      method: "POST",
+      body: JSON.stringify(req),
+    });
+    if (res.ok) {
+      const f = readFlow();
+      const target = normalizeTarget(req.kind, req.value);
+      const challenge: StoredChallenge = {
+        id: res.data.challenge.id,
+        purpose: req.purpose,
+        kind: req.kind,
+        target,
+        name: req.name?.trim(),
+        salt: "srv",
+        codeHash: "srv",
+        issuedAt: Date.now(),
+        expiresAt: res.data.challenge.expiresAt,
+        resendAt: res.data.challenge.resendAt,
+        attempts: 0,
+        locked: false,
+      };
+      writeFlow({ ...f, challenge });
+      return { ok: true, data: res.data.challenge };
+    }
+    const errCode = res.error.code as AuthErrorCode;
+    return {
+      ok: false,
+      code: errCode,
+      ...(res.error.details?.retryAfterSec ? { retryAfterSec: Number(res.error.details.retryAfterSec) } : {}),
+    };
+  }
   await sleep(LATENCY);
   const bad = validateRequest(req);
   if (bad) return { ok: false, code: bad };
@@ -261,11 +299,34 @@ export async function resendOtp(): Promise<AuthResult<PendingOtp>> {
 
 /** Checks the code. Wrong codes burn attempts (cap 5), expired/locked challenges need a new OTP. Signs the user in on success. */
 export async function verifyOtp(code: string): Promise<AuthResult<SignInData>> {
-  await sleep(LATENCY);
   const clean = code.replace(/\s/g, "");
   if (!new RegExp(`^\\d{${OTP_LENGTH}}$`).test(clean)) return { ok: false, code: "invalid_code_format" };
   const f = readFlow();
   const c = f.challenge;
+  if (canCallApi() && c) {
+    const res = await apiJson<{ user: SessionUser; purpose: OtpPurpose }>("/api/auth/otp/verify", {
+      method: "POST",
+      body: JSON.stringify({ challengeId: c.id, code: clean }),
+    });
+    if (res.ok) {
+      const recovery = c.purpose === "recover" ? { userId: res.data.user.id, until: Date.now() + RECOVERY_GRANT_MS } : f.recovery;
+      writeFlow({ ...f, challenge: null, recovery });
+      startSession(res.data.user);
+      await hydrateFromServer();
+      return { ok: true, data: { user: res.data.user, purpose: res.data.purpose, next: homePathFor(res.data.user) } };
+    }
+    const errCode = res.error.code as AuthErrorCode;
+    if (errCode === "wrong_code" && res.error.details?.attemptsLeft) {
+      const left = Number(res.error.details.attemptsLeft);
+      writeFlow({ ...f, challenge: { ...c, attempts: OTP_MAX_ATTEMPTS - left } });
+      return { ok: false, code: "wrong_code", attemptsLeft: left };
+    }
+    if (errCode === "too_many_attempts") {
+      writeFlow({ ...f, challenge: { ...c, attempts: OTP_MAX_ATTEMPTS, locked: true } });
+    }
+    return { ok: false, code: errCode };
+  }
+  await sleep(LATENCY);
   const now = Date.now();
   if (!c) return { ok: false, code: "no_challenge" };
   if (c.locked || c.attempts >= OTP_MAX_ATTEMPTS) return { ok: false, code: "too_many_attempts", attemptsLeft: 0 };
@@ -295,13 +356,25 @@ export async function verifyOtp(code: string): Promise<AuthResult<SignInData>> {
   return { ok: true, data: { user, purpose: c.purpose, next: homePathFor(user) } };
 }
 
-/* --------------------------- e-mail + password (mock) --------------------------- */
+/* --------------------------- e-mail + password --------------------------- */
 export async function signupWithPassword(input: { name: string; email: string; password: string; confirm: string }): Promise<AuthResult<SignInData>> {
-  await sleep(LATENCY);
   if (!isValidName(input.name)) return { ok: false, code: "invalid_name" };
   if (!isValidEmail(input.email)) return { ok: false, code: "invalid_email" };
   if (!isStrongEnough(input.password)) return { ok: false, code: "weak_password" };
   if (input.password !== input.confirm) return { ok: false, code: "password_mismatch" };
+  if (canCallApi()) {
+    const res = await apiJson<{ user: SessionUser }>("/api/auth/signup", {
+      method: "POST",
+      body: JSON.stringify({ ...input, locale: useSession.getState().locale }),
+    });
+    if (res.ok) {
+      startSession(res.data.user);
+      await hydrateFromServer();
+      return { ok: true, data: { user: res.data.user, purpose: "password", next: homePathFor(res.data.user) } };
+    }
+    return { ok: false, code: res.error.code as AuthErrorCode };
+  }
+  await sleep(LATENCY);
   if (findAccount("email", input.email)) return { ok: false, code: "account_exists" };
   const salt = uid("pw");
   const user: SessionUser = { id: uid("usr"), name: input.name.trim(), email: normalizeEmail(input.email), role: "citizen", isDemo: false, createdAt: nowIso() };
@@ -311,8 +384,25 @@ export async function signupWithPassword(input: { name: string; email: string; p
 }
 
 export async function loginWithPassword(email: string, password: string): Promise<AuthResult<SignInData>> {
-  await sleep(LATENCY);
   if (!isValidEmail(email)) return { ok: false, code: "invalid_email" };
+  if (canCallApi()) {
+    const res = await apiJson<{ user: SessionUser }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    if (res.ok) {
+      startSession(res.data.user);
+      await hydrateFromServer();
+      return { ok: true, data: { user: res.data.user, purpose: "password", next: homePathFor(res.data.user) } };
+    }
+    return {
+      ok: false,
+      code: res.error.code as AuthErrorCode,
+      ...(res.error.details?.retryAfterSec ? { retryAfterSec: Number(res.error.details.retryAfterSec) } : {}),
+      ...(res.error.details?.attemptsLeft ? { attemptsLeft: Number(res.error.details.attemptsLeft) } : {}),
+    };
+  }
+  await sleep(LATENCY);
   const key = normalizeEmail(email);
   const now = Date.now();
   const f = readFlow();
@@ -326,7 +416,6 @@ export async function loginWithPassword(email: string, password: string): Promis
     const lockedUntil = count >= PASSWORD_MAX_FAILS ? now + PASSWORD_LOCK_MS : 0;
     writeFlow({ ...f, pwFails: { ...f.pwFails, [key]: { count, lockedUntil } } });
     if (lockedUntil) return { ok: false, code: "locked", retryAfterSec: Math.ceil(PASSWORD_LOCK_MS / 1000) };
-    // same answer whether the account exists or not (no user enumeration on the password path)
     return { ok: false, code: "bad_credentials", attemptsLeft: PASSWORD_MAX_FAILS - count };
   }
   const { [key]: _gone, ...rest } = f.pwFails;
@@ -365,6 +454,16 @@ export async function resetPassword(newPassword: string, confirm: string): Promi
 
 /* ---------------------------------- demo ---------------------------------- */
 export async function loginDemo(id: string): Promise<AuthResult<SignInData>> {
+  if (canCallApi()) {
+    const res = await apiJson<{ user: SessionUser; locale: string }>("/api/auth/demo", {
+      method: "POST",
+      body: JSON.stringify({ demoId: id }),
+    });
+    if (!res.ok) return { ok: false, code: res.error.code as AuthErrorCode };
+    startSession(res.data.user);
+    await hydrateFromServer();
+    return { ok: true, data: { user: res.data.user, purpose: "demo", next: homePathFor(res.data.user) } };
+  }
   await sleep(350);
   const demo = getDemoUser(id);
   if (!demo) return { ok: false, code: "unknown_demo" };

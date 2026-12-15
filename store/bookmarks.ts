@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { persistOptions, register } from "./persist";
+import { apiJson, canCallApi } from "@/services/api-client";
 
 export const MAX_COMPARE = 3;
 
@@ -32,6 +33,9 @@ export const useBookmarks = register(
           const cur = get().byUser[userId] ?? [];
           const saved = !cur.includes(schemeId);
           set((s) => ({ byUser: { ...s.byUser, [userId]: saved ? [...cur, schemeId] : cur.filter((x) => x !== schemeId) } }));
+          if (canCallApi()) {
+            void apiJson("/api/schemes/bookmarks", { method: saved ? "POST" : "DELETE", body: JSON.stringify({ schemeId }) });
+          }
           return saved;
         },
         toggleCompare: (schemeId) => {

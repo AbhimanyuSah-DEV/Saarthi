@@ -4,6 +4,7 @@ import { useProfile } from "@/store/profile";
 import { useSession } from "@/store/session";
 import { useNotifications } from "@/store/notifications";
 import { logAudit, trackBarrier } from "@/store/analytics";
+import { apiJson, canCallApi } from "./api-client";
 import { translate } from "@/lib/i18n";
 import { DOC_CATALOG } from "@/data/documents.catalog";
 import { hashString, sleep, uid, formatDate, lt } from "@/lib/utils";
@@ -289,31 +290,78 @@ async function runItem(item: UploadItem, ctx: RunCtx): Promise<FileProgress> {
     emit("review", "running");
     await sleep(ms);
 
-    // 8. vault
+    // 8. vault: persist to server API when running in browser, mirror in Zustand vault store
     emit("vault", "running");
-    await sleep(ms / 2);
     const status: DocStatus = expiresAt && expiryState(expiresAt) === "expired" ? "expired" : issues.length ? "needs_attention" : "uploaded";
     const mime = first.type || (isPdf ? "application/pdf" : "image/*");
-    const versionInput: Omit<DocumentVersion, "id" | "documentId" | "version" | "createdAt"> = {
-      fileName: itemName(item), mime, size, hash, extraction, issues, reviewStatus: "pending", ...(item.files.length > 1 ? { pages: item.files.length } : {}),
-    };
-    const store = useDocuments.getState();
+
+    let serverUpload: { docId: string; versionId: string; docType: DocType; status: DocStatus; issues: DocIssue[] } | null = null;
+    if (canCallApi()) {
+      try {
+        const fd = new FormData();
+        fd.append("subjectId", ctx.subjectId);
+        fd.append("source", item.source);
+        if (ctx.replaceDocId) fd.append("replaceDocId", ctx.replaceDocId);
+        if (ctx.missingHint?.length) fd.append("missingHint", ctx.missingHint.join(","));
+        for (const f of item.files) fd.append("files", f);
+        const upRes = await fetch("/api/documents/upload", { method: "POST", body: fd, credentials: "same-origin" });
+        const upJson = (await upRes.json()) as { ok: boolean; data?: { results?: { ok: boolean; docId?: string; versionId?: string; docType?: DocType; status?: DocStatus; issues?: DocIssue[] }[] } };
+        const firstRes = upJson.ok ? upJson.data?.results?.[0] : undefined;
+        if (firstRes?.ok && firstRes.docId && firstRes.versionId) {
+          serverUpload = {
+            docId: firstRes.docId,
+            versionId: firstRes.versionId,
+            docType: firstRes.docType ?? type,
+            status: firstRes.status ?? status,
+            issues: firstRes.issues ?? issues,
+          };
+          // Fetch full VaultDocument from server to populate exact extraction (including Gemini extraction!)
+          const docRes = await apiJson<{ doc: VaultDocument }>(`/api/documents/${encodeURIComponent(firstRes.docId)}`);
+          if (docRes.ok) {
+            useDocuments.setState((s) => ({
+              docs: [docRes.data.doc, ...s.docs.filter((d) => d.id !== docRes.data.doc.id)],
+            }));
+          }
+        }
+      } catch {
+        // Offline or network drop: fall back to local store
+      }
+    }
+
     let docId: string, versionId: string;
-    if (replaceDoc) {
-      const v = store.addVersion(replaceDoc.id, versionInput, status);
-      if (!v) throw new PipelineError("processing", true);
-      store.setExpiry(replaceDoc.id, expiresAt);
-      docId = replaceDoc.id; versionId = v.id;
+    if (serverUpload) {
+      docId = serverUpload.docId;
+      versionId = serverUpload.versionId;
     } else {
-      const d = store.addDocument({ ownerId: ctx.subjectId, type, version: versionInput, status, expiresAt, source: item.source });
-      docId = d.id; versionId = d.currentVersionId;
+      const versionInput: Omit<DocumentVersion, "id" | "documentId" | "version" | "createdAt"> = {
+        fileName: itemName(item), mime, size, hash, extraction, issues, reviewStatus: "pending", ...(item.files.length > 1 ? { pages: item.files.length } : {}),
+      };
+      const store = useDocuments.getState();
+      if (replaceDoc) {
+        const v = store.addVersion(replaceDoc.id, versionInput, status);
+        if (!v) throw new PipelineError("processing", true);
+        store.setExpiry(replaceDoc.id, expiresAt);
+        docId = replaceDoc.id; versionId = v.id;
+      } else {
+        const d = store.addDocument({ ownerId: ctx.subjectId, type, version: versionInput, status, expiresAt, source: item.source });
+        docId = d.id; versionId = d.currentVersionId;
+      }
     }
     keepPreviews(versionId, item.files);
-    for (const is of issues) trackIssueBarrier(is.code);
+    for (const is of (serverUpload?.issues ?? issues)) trackIssueBarrier(is.code);
     const doc = useDocuments.getState().docs.find((d) => d.id === docId);
     if (doc) syncDocumentNotifications(ctx.ownerId, [doc]);
     clearStuck("documents.upload");
-    return emit("vault", "done", { result: { docId, versionId, docType: type, status, issues, replaced: !!replaceDoc } });
+    return emit("vault", "done", {
+      result: {
+        docId,
+        versionId,
+        docType: serverUpload?.docType ?? type,
+        status: serverUpload?.status ?? status,
+        issues: serverUpload?.issues ?? issues,
+        replaced: !!replaceDoc,
+      },
+    });
   } catch (e) {
     const err = e instanceof PipelineError ? e : new PipelineError("processing", true);
     const rejected = !err.retryable;
@@ -449,6 +497,12 @@ export function saveReview(input: SaveReviewInput): { ok: boolean } {
   st.markReviewed(doc.id, v.id);
   const fresh = useDocuments.getState().docs.find((d) => d.id === doc.id);
   if (fresh) syncDocumentNotifications(input.ownerId, [fresh]);
+  if (canCallApi()) {
+    void apiJson(`/api/documents/${encodeURIComponent(doc.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ docType: doc.type, expiresAt: input.expiresAt, fields, markReviewed: true }),
+    });
+  }
   return { ok: true };
 }
 
@@ -466,6 +520,9 @@ export function deleteDocument(actorId: string, subjectId: string, docId: string
   dropPreviews(doc.versions.map((v) => v.id));
   useDocuments.getState().remove(docId);
   logAudit({ actorId, action: "document.delete", resourceId: docId, meta: { type: doc.type } });
+  if (canCallApi()) {
+    void apiJson(`/api/documents/${encodeURIComponent(docId)}`, { method: "DELETE" });
+  }
   return true;
 }
 export function auditView(actorId: string, docId: string): void { logAudit({ actorId, action: "document.view", resourceId: docId }); }

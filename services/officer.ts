@@ -7,6 +7,7 @@ import { useAnalytics } from "@/store/analytics";
 import { useApplications } from "@/store/applications";
 import { useNotifications } from "@/store/notifications";
 import { useSession } from "@/store/session";
+import { apiJson, canCallApi } from "./api-client";
 
 /**
  * Demo Officer Workspace service (PRD 4.12). EVERYTHING here is a SANDBOX SIMULATION: there are no real decisions,
@@ -80,6 +81,18 @@ export async function performAction(item: QueueItem, input: ActionInput, officer
   const config = useAdminConfig.getState();
   config.recordOfficer(item.id, { status, ...(input.action === "escalate" ? { escalated: true } : {}) }, { actor: officer.id, kind: input.action, status, note });
   useAnalytics.getState().logAudit({ actorId: officer.id, action: `demo.officer.${input.action}`, resourceId: item.id, meta: { origin: item.origin, demo: true } });
+
+  if (canCallApi()) {
+    void apiJson("/api/officer/action", {
+      method: "POST",
+      body: JSON.stringify({
+        itemId: item.id,
+        origin: item.origin,
+        currentStatus: item.status,
+        ...input,
+      }),
+    });
+  }
 
   if (item.origin === "sandbox") {
     const app = useApplications.getState().apps.find((a) => a.id === item.id);

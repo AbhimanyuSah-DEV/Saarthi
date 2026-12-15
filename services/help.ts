@@ -10,6 +10,7 @@ import { analyseNotice, type NoticeAnalysis } from "@/lib/notice-parser";
 import { analyseScamText, type ScamAnalysis } from "@/lib/scam-heuristics";
 import type { Locale } from "@/lib/types";
 import { hashString, lt, sleep } from "@/lib/utils";
+import { apiJson, canCallApi } from "./api-client";
 
 export type HelpResult<T> = { ok: true; data: T } | { ok: false; error: "empty" | "too_long" | "unsupported_type" | "too_large" | "invalid" };
 
@@ -26,6 +27,13 @@ export async function analyzeScam(input: { text: string; channel?: z.infer<typeo
   const parsed = scamInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: input.text.length > MAX_TEXT ? "too_long" : "invalid" };
   if (!parsed.data.text.trim()) return { ok: false, error: "empty" };
+  if (canCallApi()) {
+    const res = await apiJson<{ analysis: ScamAnalysis }>("/api/help/scam", {
+      method: "POST",
+      body: JSON.stringify(parsed.data),
+    });
+    if (res.ok) return { ok: true, data: res.data.analysis };
+  }
   await sleep(350);
   return { ok: true, data: analyseScamText(parsed.data) };
 }
@@ -117,6 +125,13 @@ export async function interpretNotice(input: { text: string; locale: Locale; app
   const parsed = noticeInput.safeParse({ text: input.text, locale: input.locale });
   if (!parsed.success) return { ok: false, error: input.text.length > 12000 ? "too_long" : "invalid" };
   if (!parsed.data.text.trim()) return { ok: false, error: "empty" };
+  if (canCallApi()) {
+    const res = await apiJson<{ interpretation: NoticeInterpretation }>("/api/help/notice", {
+      method: "POST",
+      body: JSON.stringify({ text: parsed.data.text, locale: input.locale, lowConfidence: input.lowConfidence }),
+    });
+    if (res.ok) return { ok: true, data: res.data.interpretation };
+  }
   await sleep(450);
   const analysis = analyseNotice(parsed.data.text);
   return {

@@ -12,6 +12,7 @@ import {
   parseToolCall, requestedToolName, sanitizeUntrusted, type ConsequentialKind, type FabricationKind, type ToolCall, type ToolName,
 } from "@/lib/ai/guardrails";
 import { computeDashboard } from "@/services/dashboard";
+import { apiJson, canCallApi } from "@/services/api-client";
 
 /**
  * Saarthi mock LLM adapter ("Demo AI (offline)"). DETERMINISTIC and replaceable by Gemini later:
@@ -512,7 +513,29 @@ export function explainNotification(n: { kind: string; title: string; body: stri
 export const mockAssistantAdapter: AssistantAdapter = {
   async respond(text, deps) { await sleep(350); return respond(text, deps); },
 };
-let adapter: AssistantAdapter = mockAssistantAdapter;
+export const serverGeminiAdapter: AssistantAdapter = {
+  async respond(text, deps) {
+    if (!canCallApi()) return mockAssistantAdapter.respond(text, deps);
+    const res = await apiJson<{ reply: AssistantReply }>("/api/ai/chat", {
+      method: "POST",
+      body: JSON.stringify({
+        text,
+        locale: deps.locale,
+        subjectId: deps.subjectId,
+        ctx: {
+          route: deps.ctx.route,
+          step: deps.ctx.step,
+          selectedSchemeId: deps.ctx.selectedSchemeId,
+          applicationId: deps.ctx.applicationId,
+          validationErrors: deps.ctx.validationErrors,
+        },
+      }),
+    });
+    if (res.ok && res.data?.reply) return res.data.reply;
+    return mockAssistantAdapter.respond(text, deps);
+  },
+};
+let adapter: AssistantAdapter = serverGeminiAdapter;
 /** Replace with a Gemini-backed adapter later; it must return the same `AssistantReply` and honour the guardrails. */
 export function setAssistantAdapter(a: AssistantAdapter): void { adapter = a; }
 export function askAssistant(text: string, deps: AssistantDeps): Promise<AssistantReply> { return adapter.respond(text, deps); }

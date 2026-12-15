@@ -13,6 +13,7 @@ import { displayValue, type FormValues } from "@/services/form-core";
 interface Msg { id: number; role: "assistant" | "user"; text: string; tone?: "refuse" | "info" }
 interface Props {
   appId: string;
+  schemeId?: string;
   schema: FormSchema;
   values: FormValues;
   answers: ProfileAnswers;
@@ -23,8 +24,8 @@ interface Props {
   onSwitchManual: () => void;
 }
 
-/** Side chat (text + voice) for AI mode. Mock "Demo AI (offline)": asks only missing required fields; user accepts every change. */
-export function AiAssistPanel({ appId, schema, values, answers, eligibilityIds, disabled, onApply, onSwitchManual }: Props) {
+/** Side chat (text + voice) for AI mode. Connected to Gemini form assistant with offline deterministic fallback. */
+export function AiAssistPanel({ appId, schemeId, schema, values, answers, eligibilityIds, disabled, onApply, onSwitchManual }: Props) {
   const { t, tx, locale } = useT();
   const voice = useVoiceInput(locale);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -60,7 +61,7 @@ export function AiAssistPanel({ appId, schema, values, answers, eligibilityIds, 
     setBusy(true);
     add("user", asked?.sensitive ? maskId(text.replace(/\s+/g, "")) : text);
     setInput(""); voice.reset();
-    const r = await respond(text, { schema, form: values, locale, eligibilityIds, answers, askedFieldId: asked?.id ?? null });
+    const r = await respond(text, { schema, form: values, locale, eligibilityIds, answers, askedFieldId: asked?.id ?? null, schemeId });
     add("assistant", r.message, r.kind === "refuse" ? "refuse" : undefined);
     if (r.kind === "patch") { setProposal({ patch: r.patch, fact: r.eligibilityNote }); clarifies.current = 0; clearStuck(stepKey); }
     else if (r.kind === "clarify" || r.kind === "refuse") { clarifies.current += 1; reportStuck(stepKey); }

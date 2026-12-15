@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import type { AuditEvent, BarrierEvent, BarrierReason, BarrierStage, Locale } from "@/lib/types";
 import { nowIso, uid } from "@/lib/utils";
 import { persistOptions, register } from "./persist";
+import { apiJson, canCallApi } from "@/services/api-client";
 
 /**
  * Minimal, privacy-preserving barrier events (PDF §16) + audit trail.
@@ -42,5 +43,10 @@ export const useAnalytics = register(
 );
 
 /** Fire-and-forget helpers for use outside React. */
-export const trackBarrier = (e: Parameters<AnalyticsState["trackBarrier"]>[0]) => useAnalytics.getState().trackBarrier(e);
+export const trackBarrier = (e: Parameters<AnalyticsState["trackBarrier"]>[0]) => {
+  useAnalytics.getState().trackBarrier(e);
+  if (canCallApi()) {
+    void apiJson("/api/analytics/events", { method: "POST", body: JSON.stringify({ kind: "barrier", ...e }) });
+  }
+};
 export const logAudit = (e: Parameters<AnalyticsState["logAudit"]>[0]) => useAnalytics.getState().logAudit(e);

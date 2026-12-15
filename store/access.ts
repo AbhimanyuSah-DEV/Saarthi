@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 import type { AccessGrant, GrantScope, SessionUser } from "@/lib/types";
 import { nowIso, uid } from "@/lib/utils";
 import { contactMatches, makeInviteCode, normalizeCode } from "@/lib/access-core";
+import { apiJson, canCallApi } from "@/services/api-client";
 import { STORAGE_PREFIX, persistOptions, register } from "./persist";
 
 export type ClaimFailure = "not_found" | "revoked" | "expired" | "already_used" | "wrong_role" | "wrong_recipient" | "own_grant";
@@ -43,12 +44,19 @@ export const useAccess = register(
       (set, get) => ({
         grants: [],
         checklist: {},
-        setChecklist: (grantId, item, done) =>
+        setChecklist: (grantId, item, done) => {
           set((s) => {
             const cur = new Set(s.checklist[grantId] ?? []);
             if (done) cur.add(item); else cur.delete(item);
             return { checklist: { ...s.checklist, [grantId]: [...cur] } };
-          }),
+          });
+          if (canCallApi()) {
+            void apiJson(`/api/access/grants/${encodeURIComponent(grantId)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ item, done }),
+            });
+          }
+        },
         create: (i) => {
           const created = nowIso();
           const g: AccessGrant = {

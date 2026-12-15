@@ -1,6 +1,7 @@
 import type {
   Benefit, Condition, DocRequirement, DocType, Group, LocalText, Op, Scheme, SchemeCategory, AnswerValue,
 } from "@/lib/types";
+import { EXTENDED_SCHEMES } from "./schemes.extended";
 
 /**
  * SEED CATALOGUE: 15 central + Maharashtra schemes (PDF §09 target: 15-20).
@@ -244,6 +245,7 @@ export const SCHEMES: Scheme[] = [
     steps: ["Register at your Anganwadi or health centre.", "Submit the MCP card and bank details.", "Instalments are paid after each health check-up."],
     url: "https://wcd.nic.in/", sourceUrl: MYSCHEME, tags: ["pregnant", "mother", "maternity", "गर्भवती"], note: "Conditions such as first living child need confirmation.",
   }),
+  ...EXTENDED_SCHEMES,
 ];
 
 export const getScheme = (id: string): Scheme | undefined => SCHEMES.find((s) => s.id === id);

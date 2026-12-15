@@ -1,17 +1,18 @@
 "use client";
-import { Modal } from "@/components/ui";
-import { Banner } from "@/components/ui";
+import { Download } from "lucide-react";
+import { Banner, Button, Modal } from "@/components/ui";
 import { useT } from "@/lib/i18n/useT";
 import { getPreviews } from "@/services/documents";
 import { DOC_CATALOG } from "@/data/documents.catalog";
 import type { VaultDocument } from "@/lib/types";
 
-/** In-session preview only: file bytes are never stored, so after a reload only the (masked) details remain. */
+/** Preview modal: shows in-memory preview when available in this session, plus secure server download link when persisted. */
 export function PreviewModal({ doc, open, onClose }: { doc: VaultDocument | null; open: boolean; onClose: () => void }) {
   const { t, tx } = useT();
   if (!doc) return null;
   const v = doc.versions.find((x) => x.id === doc.currentVersionId) ?? doc.versions[doc.versions.length - 1];
   const files = open ? getPreviews(v.id) : [];
+  const downloadHref = `/api/documents/${encodeURIComponent(doc.id)}/download?versionId=${encodeURIComponent(v.id)}`;
   return (
     <Modal open={open} onClose={onClose} title={tx(DOC_CATALOG[doc.type].label)} closeLabel={t("act.close")} className="sm:max-w-2xl">
       {files.length === 0 ? (
@@ -25,6 +26,11 @@ export function PreviewModal({ doc, open, onClose }: { doc: VaultDocument | null
               </div>
             ))}
           </dl>
+          <div>
+            <Button href={downloadHref} external size="sm" variant="secondary" icon={<Download className="size-4" aria-hidden />}>
+              {t("act.download")}
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

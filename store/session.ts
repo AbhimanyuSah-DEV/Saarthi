@@ -3,6 +3,13 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Locale, SessionUser, UiMode } from "@/lib/types";
 import { persistOptions, register } from "./persist";
+import { apiJson, canCallApi } from "@/services/api-client";
+
+function syncPrefToServer(patch: Record<string, unknown>) {
+  if (!canCallApi()) return;
+  if (!useSession.getState().user) return;
+  void apiJson("/api/auth/session", { method: "PATCH", body: JSON.stringify(patch) });
+}
 
 export type TextSize = "sm" | "md" | "lg" | "xl";
 export const TEXT_SCALE: Record<TextSize, number> = { sm: 0.9, md: 1, lg: 1.15, xl: 1.3 };
@@ -40,11 +47,11 @@ export const useSession = register(
         login: (user) => set({ user }),
         logout: () => set({ user: null }),
         updateUser: (patch) => set((s) => (s.user ? { user: { ...s.user, ...patch } } : s)),
-        setLocale: (locale) => set({ locale }),
-        setUiMode: (uiMode) => set({ uiMode }),
-        setTextSize: (textSize) => set({ textSize }),
-        setOnboardingMode: (onboardingMode) => set({ onboardingMode }),
-        setProactiveHelp: (proactiveHelp) => set({ proactiveHelp }),
+        setLocale: (locale) => { set({ locale }); syncPrefToServer({ locale }); },
+        setUiMode: (uiMode) => { set({ uiMode }); syncPrefToServer({ uiMode }); },
+        setTextSize: (textSize) => { set({ textSize }); syncPrefToServer({ textSize }); },
+        setOnboardingMode: (onboardingMode) => { set({ onboardingMode }); syncPrefToServer({ onboardingMode }); },
+        setProactiveHelp: (proactiveHelp) => { set({ proactiveHelp }); syncPrefToServer({ proactiveHelp }); },
       }),
       persistOptions<SessionState>("session"),
     ),

@@ -11,6 +11,7 @@ import { useSession } from "@/store/session";
 import { ROUTES } from "@/lib/routes";
 import { demoRef, hashObject, lt, nowIso, sleep } from "@/lib/utils";
 import { LIVE_CREDENTIALS_CONFIGURED } from "@/lib/config";
+import { apiJson, canCallApi } from "./api-client";
 import { displayValue, isEmpty, visibleFields } from "./form-core";
 import { translate } from "@/lib/i18n";
 
@@ -57,7 +58,22 @@ export function submitApplication(appId: string, opts: { mode: SubmissionMode; s
   if (consent.snapshotHash !== currentHash) return Promise.resolve({ kind: "failed", reason: "stale_consent" });
   if (app.status !== "consent_recorded") return Promise.resolve({ kind: "failed", reason: "locked" });
 
-  const p = run(app, key, opts).finally(() => { inflight.delete(key); });
+  const p = (async (): Promise<SubmitOutcome> => {
+    if (canCallApi()) {
+      const res = await apiJson<{ kind: "confirmed" | "handoff" | "uncertain"; submission: Submission; deduped: boolean; app: Application }>(
+        `/api/applications/${encodeURIComponent(appId)}/submit`,
+        { method: "POST", body: JSON.stringify({ mode: opts.mode, idempotencyKey: key, simulate: opts.simulate }) },
+      );
+      if (res.ok) {
+        useApplications.setState((s) => ({ apps: s.apps.map((a) => (a.id === appId ? res.data.app : a)) }));
+        return { kind: res.data.kind, submission: res.data.submission, deduped: res.data.deduped };
+      }
+      if (res.error.code !== "no_browser_api" && res.error.code !== "network_error") {
+        return { kind: "failed", reason: res.error.code as Extract<SubmitOutcome, { kind: "failed" }>["reason"] };
+      }
+    }
+    return run(app, key, opts);
+  })().finally(() => { inflight.delete(key); });
   inflight.set(key, p);
   return p;
 }
@@ -118,6 +134,16 @@ function confirmSandbox(appId: string, subId: string): Submission {
 
 /** Sandbox only: ask "what happened to this key?". Resolves the uncertain state honestly (no fake success). */
 export async function reconcileSubmission(appId: string, submissionId: string): Promise<{ result: "confirmed" | "not_found" | "invalid"; submission?: Submission }> {
+  if (canCallApi()) {
+    const res = await apiJson<{ result: "confirmed" | "not_found" | "invalid"; submission?: Submission; app?: Application }>(
+      `/api/applications/${encodeURIComponent(appId)}/reconcile`,
+      { method: "POST", body: JSON.stringify({ submissionId }) },
+    );
+    if (res.ok) {
+      if (res.data.app) useApplications.setState((s) => ({ apps: s.apps.map((a) => (a.id === appId ? res.data.app! : a)) }));
+      return { result: res.data.result, submission: res.data.submission };
+    }
+  }
   await sleep(900);
   const app = getApp(appId);
   const sub = app?.submissions.find((s) => s.id === submissionId);
@@ -147,6 +173,14 @@ export function recordHandoffReference(appId: string, submissionId: string, ref:
     L("Reference noted (reported by you)", "संदर्भ दर्ज (आपके द्वारा)", "संदर्भ नोंदवला (तुम्ही दिलेला)"),
     L("You recorded the official reference. Saarthi has not verified it with the department.", "आपने आधिकारिक संदर्भ दर्ज किया। सारथी ने विभाग से इसकी पुष्टि नहीं की है।", "तुम्ही अधिकृत संदर्भ नोंदवला. सारथीने विभागाकडून त्याची खातरजमा केलेली नाही."));
   logAudit({ actorId: useSession.getState().user?.id ?? "unknown", action: "submission.handoff.reference", resourceId: appId });
+  if (canCallApi()) {
+    void apiJson<{ app: Application }>(`/api/applications/${encodeURIComponent(appId)}/submit`, {
+      method: "PATCH",
+      body: JSON.stringify({ submissionId, externalRef: r }),
+    }).then((res) => {
+      if (res.ok) useApplications.setState((s) => ({ apps: s.apps.map((a) => (a.id === appId ? res.data.app : a)) }));
+    });
+  }
   return { ok: true };
 }
 

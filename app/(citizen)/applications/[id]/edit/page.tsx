@@ -205,7 +205,7 @@ export default function EditApplicationPage() {
         </div>
         {aiMode && (
           <aside className="lg:sticky lg:top-24 lg:self-start" aria-label={t("applications.ai.title")}>
-            <AiAssistPanel appId={id} schema={schema} values={values} answers={answers ?? {}} eligibilityIds={factIds} disabled={!editable} onApply={applyPatch} onSwitchManual={() => setMode(id, "manual")} />
+            <AiAssistPanel appId={id} schemeId={scheme.id} schema={schema} values={values} answers={answers ?? {}} eligibilityIds={factIds} disabled={!editable} onApply={applyPatch} onSwitchManual={() => setMode(id, "manual")} />
           </aside>
         )}
       </div>
