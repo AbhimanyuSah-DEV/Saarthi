@@ -29,12 +29,20 @@ const L = "\\p{L}\\p{M}";
 const isLatin = (s: string) => /^[\x00-\x7f]+$/.test(s);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const PHRASE_RE_CACHE = new Map<string, RegExp>();
+
 /** Index of `phrase` in already-normalised `text`; Latin phrases need word boundaries, Devanagari uses substring (inflections). */
 export function findPhrase(text: string, phrase: string, from = 0): number {
   if (!phrase) return -1;
-  if (!isLatin(phrase)) return text.indexOf(phrase, from);
-  const re = new RegExp(`(?<![${L}\\d])${escapeRe(phrase)}(?![${L}\\d])`, "gu");
-  re.lastIndex = from;
+  const rough = text.indexOf(phrase, from);
+  if (rough < 0) return -1;
+  if (!isLatin(phrase)) return rough;
+  let re = PHRASE_RE_CACHE.get(phrase);
+  if (!re) {
+    re = new RegExp(`(?<![${L}\\d])${escapeRe(phrase)}(?![${L}\\d])`, "gu");
+    if (PHRASE_RE_CACHE.size < 2000) PHRASE_RE_CACHE.set(phrase, re);
+  }
+  re.lastIndex = rough;
   const m = re.exec(text);
   return m ? m.index : -1;
 }

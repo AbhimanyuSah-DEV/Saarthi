@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { rehydrateAll, useHydration } from "@/store/persist";
 import { TEXT_SCALE, useSession } from "@/store/session";
 import { hydrateFromServer } from "@/services/sync";
-import { DemoBanner, OfflineBanner } from "./Banners";
+import { OfflineBanner } from "./Banners";
 import { Toaster } from "@/components/ui/Toaster";
 import { AssistantHost } from "@/components/ai/AssistantHost";
 import { ServiceWorkerRegister } from "@/components/help/ServiceWorkerRegister";
@@ -26,7 +26,6 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <DemoBanner />
       <OfflineBanner />
       {children}
       <AssistantHost />

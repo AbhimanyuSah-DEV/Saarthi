@@ -12,7 +12,7 @@ import type { Locale, LocalText, SessionUser } from "@/lib/types";
  */
 export const DEMO_PASSWORD_HINT = "Demo@2026";
 
-export type DemoPersonaKind = "farmer" | "senior" | "student" | "woman_delayed" | "family" | "operator" | "admin" | "officer";
+export type DemoPersonaKind = "farmer" | "senior" | "student" | "woman_delayed" | "family" | "artisan_disability" | "maternal" | "operator" | "admin" | "officer";
 
 export interface DemoUser {
   user: SessionUser;
@@ -36,9 +36,9 @@ export const DEMO_USERS: DemoUser[] = [
     kind: "farmer", locale: "mr", photo: "/images/av-farmer.jpg",
     label: { en: "Ramesh Patil, farmer", hi: "रमेश पाटिल, किसान", mr: "रमेश पाटील, शेतकरी" },
     description: {
-      en: "62, Marathi-speaking farmer. Fresh profile: start from language and voice onboarding.",
-      hi: "62 वर्ष, मराठी बोलने वाले किसान। नई प्रोफ़ाइल: भाषा और आवाज़ वाले ऑनबोर्डिंग से शुरू करें।",
-      mr: "62 वर्षे, मराठी बोलणारे शेतकरी. नवी प्रोफाइल: भाषा आणि आवाजाने सुरुवात करा.",
+      en: "62, Marathi-speaking farmer (1.4 ha, Wardha). Complete profile ready for agriculture, pension & housing matches.",
+      hi: "62 वर्ष, मराठी भाषी किसान (1.4 हेक्टेयर, वर्धा)। कृषि, पेंशन और आवास मिलान के लिए पूर्ण प्रोफ़ाइल।",
+      mr: "62 वर्षे, मराठी भाषिक शेतकरी (1.4 हेक्टर, वर्धा). कृषी, पेन्शन व घरकुल योजनांसाठी पूर्ण प्रोफाइल.",
     },
     passwordSalt: "saarthi-demo-demo-ramesh", passwordHash: "00d00c686976f1",
   },
@@ -85,6 +85,28 @@ export const DEMO_USERS: DemoUser[] = [
       mr: "३४ वर्षे, ग्रामीण महाराष्ट्र. प्रलंबित अर्ज आणि दुरुस्ती विनंती डेमोसाठी तयार.",
     },
     passwordSalt: "saarthi-demo-demo-sunita", passwordHash: "12aae50748871d",
+  },
+  {
+    user: u("demo-vikram", "Vikram Shinde", "citizen", "9000000006", "vikram.shinde@demo.example"),
+    kind: "artisan_disability", locale: "mr", photo: "/images/av-farmer.jpg",
+    label: { en: "Vikram Shinde, rural artisan (50% disability)", hi: "विक्रम शिंदे, ग्रामीण कारीगर (50% दिव्यांगता)", mr: "विक्रम शिंदे, ग्रामीण कारागीर (50% दिव्यांगत्व)" },
+    description: {
+      en: "38, Solapur artisan with 50% locomotor disability (OBC). Tailored for disability, skill & self-employment schemes.",
+      hi: "38 वर्ष, सोलापुर के कारीगर, 50% दिव्यांगता (ओबीसी)। दिव्यांगता, कौशल और स्वरोजगार योजनाओं के लिए।",
+      mr: "38 वर्षे, सोलापूरचे कारागीर, 50% दिव्यांगत्व (ओबीसी). दिव्यांग, कौशल्य व स्वयंरोजगार योजनांसाठी.",
+    },
+    passwordSalt: "saarthi-demo-demo-vikram", passwordHash: "1523053272f402",
+  },
+  {
+    user: u("demo-ananya", "Ananya Verma", "citizen", "9000000007", "ananya.verma@demo.example"),
+    kind: "maternal", locale: "hi", photo: "/images/av-student.jpg",
+    label: { en: "Ananya Verma, expecting mother", hi: "अनन्या वर्मा, गर्भवती माता", mr: "अनन्या वर्मा, गरोदर माता" },
+    description: {
+      en: "26, urban Nagpur resident expecting first child. Tailored for maternity nutrition, health & women schemes.",
+      hi: "26 वर्ष, नागपुर निवासी, गर्भवती माता। मातृत्व पोषण, स्वास्थ्य और महिला योजनाओं के लिए।",
+      mr: "26 वर्षे, नागपूर रहिवासी, गरोदर माता. मातृत्व पोषण, आरोग्य आणि महिला योजनांसाठी.",
+    },
+    passwordSalt: "saarthi-demo-demo-ananya", passwordHash: "1523053272f402",
   },
   {
     user: u("demo-operator", "Demo Operator", "operator", "9000000010", "operator@demo.example"),

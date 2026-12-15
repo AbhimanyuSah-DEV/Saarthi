@@ -39,7 +39,7 @@ export function PublicHeader() {
           <LanguageSwitcher />
           {loggedIn ? <Button href={ROUTES.dashboard} size="md">{t("nav.dashboard")}</Button> : (<>
             <Link href={ROUTES.login} className="rounded-lg px-3 py-2 text-sm font-semibold hover:text-brand-strong">{t("nav.login")}</Link>
-            <Button href={ROUTES.language}>{t("nav.getStarted")}</Button>
+            <Button href={ROUTES.signup}>{t("nav.register")}</Button>
           </>)}
         </div>
         <button type="button" className="ml-auto grid size-11 place-items-center rounded-lg border border-line bg-white lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={t("nav.menu")} onClick={() => setOpen((o) => !o)}>
@@ -51,7 +51,7 @@ export function PublicHeader() {
           {LINKS.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-lg px-3 font-medium hover:bg-peach">{t(l.key)}</Link>)}
           <div className="flex flex-wrap items-center gap-3 pt-3">
             <LanguageSwitcher />
-            {loggedIn ? <Button href={ROUTES.dashboard}>{t("nav.dashboard")}</Button> : (<><Button href={ROUTES.login} variant="secondary">{t("nav.login")}</Button><Button href={ROUTES.language}>{t("nav.getStarted")}</Button></>)}
+            {loggedIn ? <Button href={ROUTES.dashboard}>{t("nav.dashboard")}</Button> : (<><Button href={ROUTES.login} variant="secondary">{t("nav.login")}</Button><Button href={ROUTES.signup}>{t("nav.register")}</Button></>)}
           </div>
           <TalkButton variant="block" className="mt-2" />
         </div>
@@ -88,7 +88,7 @@ export function PublicFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-line px-4 py-4 text-center text-xs text-muted">© 2026 Saarthi · Root Probe Hackathon prototype · {t("demo.banner")}</div>
+      <div className="border-t border-line px-4 py-4 text-center text-xs text-muted">© 2026 Saarthi · हर कदम आपके साथ</div>
     </footer>
   );
 }

@@ -36,4 +36,5 @@ registerHooks({
   },
 });
 
-await import(pathToFileURL(path.join(root, "scripts/seed.ts")).href);
+const targetScript = process.argv[2] && process.argv[2].endsWith(".ts") ? process.argv[2] : "scripts/seed.ts";
+await import(pathToFileURL(path.join(root, targetScript)).href);
