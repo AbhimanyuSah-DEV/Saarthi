@@ -1,0 +1,103 @@
+import type { Locale, LocalText, SessionUser } from "@/lib/types";
+
+/**
+ * SYNTHETIC demo accounts only (PDF 4.2, 19). None of these people exist; mobile numbers and e-mail
+ * addresses are placeholders on the reserved `.example` domain. Demo accounts are isolated from real ones
+ * (`isDemo: true`) and cannot be used for anything outside this prototype.
+ *
+ * Credentials: this is a MOCK auth layer. We never store a plain password. Each demo account keeps only
+ * a salted hash (`passwordHash` = hashString(`${passwordSalt}:${password}`)). `hashString` (cyrb53) is NOT a
+ * password-hashing function; the real backend replaces all of this with Supabase Auth (argon2/bcrypt, httpOnly
+ * cookies). The shared demo password is deliberately public and shown on the login screen.
+ */
+export const DEMO_PASSWORD_HINT = "Demo@2026";
+
+export type DemoPersonaKind = "farmer" | "senior" | "family" | "operator" | "admin" | "officer";
+
+export interface DemoUser {
+  user: SessionUser;
+  kind: DemoPersonaKind;
+  locale: Locale;
+  label: LocalText;
+  description: LocalText;
+  /** optional portrait (existing local assets only) */
+  photo?: string;
+  passwordSalt: string;
+  passwordHash: string;
+}
+
+const CREATED = "2026-12-01T00:00:00.000Z";
+const u = (id: string, name: string, role: SessionUser["role"], mobile: string, email: string): SessionUser =>
+  ({ id, name, role, mobile, email, isDemo: true, createdAt: CREATED });
+
+export const DEMO_USERS: DemoUser[] = [
+  {
+    user: u("demo-ramesh", "Ramesh Patil", "citizen", "9000000001", "ramesh.patil@demo.example"),
+    kind: "farmer", locale: "mr", photo: "/images/av-farmer.jpg",
+    label: { en: "Ramesh Patil, farmer", hi: "रमेश पाटिल, किसान", mr: "रमेश पाटील, शेतकरी" },
+    description: {
+      en: "62, Marathi-speaking farmer. Fresh profile: start from language and voice onboarding.",
+      hi: "62 वर्ष, मराठी बोलने वाले किसान। नई प्रोफ़ाइल: भाषा और आवाज़ वाले ऑनबोर्डिंग से शुरू करें।",
+      mr: "62 वर्षे, मराठी बोलणारे शेतकरी. नवी प्रोफाइल: भाषा आणि आवाजाने सुरुवात करा.",
+    },
+    passwordSalt: "saarthi-demo-demo-ramesh", passwordHash: "00d00c686976f1",
+  },
+  {
+    user: u("demo-savitri", "Savitri Deshmukh", "citizen", "9000000002", "savitri.deshmukh@demo.example"),
+    kind: "senior", locale: "hi", photo: "/images/av-oldwoman.jpg",
+    label: { en: "Savitri Deshmukh, senior citizen", hi: "सावित्री देशमुख, वरिष्ठ नागरिक", mr: "सावित्री देशमुख, ज्येष्ठ नागरिक" },
+    description: {
+      en: "69, widow, Hindi-speaking. Profile already filled in, so you can jump straight to matches and documents.",
+      hi: "69 वर्ष, विधवा, हिन्दी भाषी। प्रोफ़ाइल पहले से भरी है, सीधे मिलान और दस्तावेज़ देखें।",
+      mr: "69 वर्षे, विधवा, हिंदी भाषिक. प्रोफाइल आधीच भरलेली आहे, थेट जुळणाऱ्या योजना आणि कागदपत्रे पहा.",
+    },
+    passwordSalt: "saarthi-demo-demo-savitri", passwordHash: "10960b98735976",
+  },
+  {
+    user: u("demo-priya", "Priya Patil", "citizen", "9000000003", "priya.patil@demo.example"),
+    kind: "family", locale: "en", photo: "/images/av-student.jpg",
+    label: { en: "Priya Patil, adult daughter", hi: "प्रिया पाटिल, वयस्क बेटी", mr: "प्रिया पाटील, प्रौढ मुलगी" },
+    description: {
+      en: "Helps her parents as a trusted family member. Good for the family-access demo.",
+      hi: "भरोसेमंद पारिवारिक सदस्य के रूप में माता-पिता की मदद करती हैं। परिवार-पहुँच डेमो के लिए।",
+      mr: "विश्वासू कुटुंब सदस्य म्हणून आई-वडिलांना मदत करते. कुटुंब-प्रवेश डेमोसाठी उपयुक्त.",
+    },
+    passwordSalt: "saarthi-demo-demo-priya", passwordHash: "13bd85d3d66dd1",
+  },
+  {
+    user: u("demo-operator", "Demo Operator", "operator", "9000000010", "operator@demo.example"),
+    kind: "operator", locale: "en",
+    label: { en: "Demo Operator", hi: "डेमो ऑपरेटर", mr: "डेमो ऑपरेटर" },
+    description: {
+      en: "Assisted-service operator: works only with a citizen's consent, scope by scope.",
+      hi: "सहायता-सेवा ऑपरेटर: केवल नागरिक की सहमति से, दायरे के अनुसार काम करता है।",
+      mr: "सहाय्य-सेवा ऑपरेटर: फक्त नागरिकाच्या संमतीने, व्याप्तीनुसार काम करतो.",
+    },
+    passwordSalt: "saarthi-demo-demo-operator", passwordHash: "06947323cf5452",
+  },
+  {
+    user: u("demo-admin", "Demo Administrator", "admin", "9000000011", "admin@demo.example"),
+    kind: "admin", locale: "en",
+    label: { en: "Demo Administrator", hi: "डेमो प्रशासक", mr: "डेमो प्रशासक" },
+    description: {
+      en: "Saarthi Administration: scheme records, sources and aggregated barrier analytics.",
+      hi: "सारथी प्रशासन: योजना रिकॉर्ड, स्रोत और समेकित बाधा विश्लेषण।",
+      mr: "सारथी प्रशासन: योजना नोंदी, स्रोत आणि एकत्रित अडथळा विश्लेषण.",
+    },
+    passwordSalt: "saarthi-demo-demo-admin", passwordHash: "0033b801fce506",
+  },
+  {
+    user: u("demo-officer", "Demo Officer", "officer", "9000000012", "officer@demo.example"),
+    kind: "officer", locale: "en",
+    label: { en: "Demo Officer (sandbox)", hi: "डेमो अधिकारी (सैंडबॉक्स)", mr: "डेमो अधिकारी (सँडबॉक्स)" },
+    description: {
+      en: "Sandbox only: reviews synthetic DEMO applications. No real authority is implied.",
+      hi: "केवल सैंडबॉक्स: काल्पनिक DEMO आवेदनों की समीक्षा। कोई वास्तविक अधिकार नहीं।",
+      mr: "फक्त सँडबॉक्स: काल्पनिक DEMO अर्जांचे पुनरावलोकन. कोणताही खरा अधिकार नाही.",
+    },
+    passwordSalt: "saarthi-demo-demo-officer", passwordHash: "18bf8c46bf75fc",
+  },
+];
+
+export const getDemoUser = (id: string): DemoUser | undefined => DEMO_USERS.find((d) => d.user.id === id);
+export const DEMO_IDS = DEMO_USERS.map((d) => d.user.id);

@@ -1,0 +1,11 @@
+"use client";
+import { useSyncExternalStore } from "react";
+
+const subscribe = (cb: () => void) => {
+  window.addEventListener("online", cb); window.addEventListener("offline", cb);
+  return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb); };
+};
+/** true while the browser reports a connection (server snapshot is optimistic to match SSR). */
+export function useOnline(): boolean {
+  return useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+}

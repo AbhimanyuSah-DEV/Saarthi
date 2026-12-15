@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
+/* ---------- Saarthi design tokens (PDF §03) ---------- */
+@theme {
+  --color-canvas: #fffcf8;
+  --color-peach: #fff0e4;
+  --color-peach-deep: #fde2cc;
+  --color-brand: #c94a08; /* primary orange, 4.7:1 on white */
+  --color-brand-strong: #a93d06; /* orange TEXT on peach/pale surfaces (AA) */
+  --color-forest: #165b38;
+  --color-pale: #eaf4e8;
+  --color-ink: #18251f;
+  --color-muted: #59665f;
+  --color-line: #e7e5e0;
+  --color-danger: #a82d24;
+  --color-danger-soft: #fbeae8;
+  --color-warn: #7a5200;
+  --color-warn-soft: #fff4d6;
+  --color-info: #1f4e8c;
+  --color-info-soft: #e8f0fb;
+
+  --font-sans: var(--font-inter), var(--font-deva), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+  --shadow-card: 0 1px 2px rgba(24, 37, 31, 0.04), 0 6px 20px rgba(24, 37, 31, 0.06);
+  --shadow-pop: 0 10px 40px rgba(24, 37, 31, 0.16);
+
+  --breakpoint-xs: 22.5rem; /* 360 */
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --mode-scale: 1;
+  --user-scale: 1;
+  --tap: 2.5rem; /* standard control height */
+}
+html[data-mode="easy"] {
+  --mode-scale: 1.125; /* 18px body */
+  --tap: 3rem; /* >= 48px touch targets */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  font-size: calc(16px * var(--mode-scale) * var(--user-scale));
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { color: var(--color-forest); line-height: 1.2; letter-spacing: -0.01em; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Visible focus on every interactive element (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 3px solid var(--color-info);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.skip-link {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--color-forest); color: #fff; padding: 0.75rem 1rem; border-radius: 0 0 0.75rem 0;
+}
+.skip-link:focus { left: 0; }
+
+/* Skeleton shimmer */
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #f1ece6 25%, #faf6f1 37%, #f1ece6 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 0.75rem;
+}
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(201,74,8,.45);} 100% { box-shadow: 0 0 0 18px rgba(201,74,8,0);} }
+.pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Print: used for "Download PDF" of the application preview */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .print-only { display: block !important; }
 }
+.print-only { display: none; }
