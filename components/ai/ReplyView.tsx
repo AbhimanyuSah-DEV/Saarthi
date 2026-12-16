@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Clock, ExternalLink, MapPin, Navigation, Volume2, Square, TriangleAlert, ShieldAlert } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Navigation, Phone, Volume2, Square, TriangleAlert, ShieldAlert } from "lucide-react";
 import type { AssistantReply } from "@/services/ai/assistant";
 import { useT } from "@/lib/i18n/useT";
 import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/voice/speech";
@@ -86,10 +86,16 @@ export function ReplyView({ reply, onNavigate, onConfirm, onDecline, resolved, t
                   </div>
                   <p className="mt-0.5 text-muted">{p.locality} · {p.distanceKm} km</p>
                   <p className="mt-1 text-ink/85">{p.services}</p>
-                  <p className="mt-1 flex items-center gap-1 text-[11px] text-muted">
-                    <Clock className="size-3 shrink-0" aria-hidden />
-                    {p.hours}
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="size-3 shrink-0" aria-hidden />
+                      {p.hours}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-medium text-ink">
+                      <Phone className="size-3 shrink-0 text-brand" aria-hidden />
+                      {p.phone}
+                    </span>
+                  </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <button
                       type="button"

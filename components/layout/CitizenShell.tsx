@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, Bell, ClipboardList, FileStack, FolderOpen, Headset, Home, Layers, MapPin, PenSquare, Search, ShieldCheck, UserRound, Users } from "lucide-react";
@@ -65,7 +66,7 @@ export function CitizenShell({ children }: { children: ReactNode }) {
           brand={<Logo href={ROUTES.dashboard} />}
           footer={
             <button type="button" onClick={() => open({ voice: true })} className="flex w-full items-center gap-3 rounded-xl bg-peach p-3 text-left hover:bg-peach-deep">
-              <span className="grid size-10 place-items-center rounded-full bg-white text-brand"><Headset className="size-5" aria-hidden /></span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white"><Image src="/images/saarthi-mark.png" alt="" width={36} height={36} aria-hidden className="size-9 object-contain" /></span>
               <span className="text-sm"><span className="block font-bold">{t("nav.needHelp")}</span><span className="text-muted">{t("nav.talk")} →</span></span>
             </button>
           }

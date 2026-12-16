@@ -56,9 +56,11 @@ export function getServerEnv() {
   const serviceKey = cleanVal(d.SUPABASE_SERVICE_ROLE_KEY);
   const rawMode = cleanVal(d.GOV_ADAPTER_MODE);
   const govMode = rawMode === "live" || rawMode === "handoff" || rawMode === "sandbox" ? rawMode : "sandbox";
+  const vercelHost = cleanVal(process.env.VERCEL_PROJECT_PRODUCTION_URL) || cleanVal(process.env.VERCEL_URL);
+  const defaultAppUrl = vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
 
   return {
-    NEXT_PUBLIC_APP_URL: cleanVal(d.NEXT_PUBLIC_APP_URL) || "http://localhost:3000",
+    NEXT_PUBLIC_APP_URL: cleanVal(d.NEXT_PUBLIC_APP_URL) || defaultAppUrl,
     NEXT_PUBLIC_SUPABASE_URL: validUrl,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
     SUPABASE_SERVICE_ROLE_KEY: serviceKey,

@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Building2, Clock, ExternalLink, LocateFixed, MapPin, Navigation, Search, ShieldCheck } from "lucide-react";
+import { Building2, Clock, ExternalLink, LocateFixed, MapPin, Navigation, Phone, Search, ShieldCheck } from "lucide-react";
 import { Badge, Banner, Button, Card, Input } from "@/components/ui";
 import { ASSISTANCE_CATEGORIES, type AssistanceCategory, type District } from "@/data/assistance-centres";
 import { findNearbyCentres, nearestDistrictFromCoords, type NearbyCentre } from "@/data/centres-directory";
@@ -173,10 +173,19 @@ export function CentresMap({
               <p className="text-sm">
                 <span className="font-semibold text-forest">{t("help.assist.services")}:</span> {tx(activeCentre.services)}
               </p>
-              <p className="flex items-center gap-1.5 text-xs text-muted">
-                <Clock className="size-3.5 shrink-0" aria-hidden />
-                <span>{t("help.assist.hours")}: {activeCentre.hours}</span>
-              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="size-3.5 shrink-0" aria-hidden />
+                  <span>{t("help.assist.hours")}: {activeCentre.hours}</span>
+                </span>
+                <a
+                  href={`tel:${activeCentre.phone.replace(/[^+\d]/g, "")}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-forest hover:underline"
+                >
+                  <Phone className="size-3.5 shrink-0 text-brand" aria-hidden />
+                  <span>{t("help.assist.contact")}: {activeCentre.phone}</span>
+                </a>
+              </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
                 <Button href={activeCentre.directionsUrl} external size="sm" icon={<Navigation className="size-4" aria-hidden />}>
@@ -217,8 +226,14 @@ export function CentresMap({
                     <p className="mt-1.5 font-bold text-ink">{tx(c.name)}</p>
                     <p className="mt-0.5 text-xs text-muted">{tx(c.locality)}</p>
                     <p className="mt-1.5 line-clamp-2 text-xs text-ink/80">{tx(c.services)}</p>
-                    <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
-                      <span className="text-muted">{c.hours}</span>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+                        <span>{c.hours}</span>
+                        <span className="inline-flex items-center gap-1 font-medium text-ink">
+                          <Phone className="size-3 text-brand" aria-hidden />
+                          {c.phone}
+                        </span>
+                      </div>
                       <a
                         href={c.directionsUrl}
                         target="_blank"

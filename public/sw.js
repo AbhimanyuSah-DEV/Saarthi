@@ -4,7 +4,7 @@
  * static assets). Anything user-specific is NEVER cached: it always goes to the network and, when offline, shows the
  * generic /offline page instead. Shared devices therefore never keep documents, profiles or applications.
  */
-const VERSION = "saarthi-public-v1";
+const VERSION = "saarthi-public-v3";
 const PRECACHE = ["/offline", "/icon.svg", "/icon-maskable.svg"];
 
 /* Allow-list of pages that may be cached (public, same for every visitor). */

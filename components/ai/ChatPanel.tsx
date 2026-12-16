@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Mic, Send, Sparkles, Trash2, WifiOff, X } from "lucide-react";
+import { Mic, Send, Trash2, WifiOff, X } from "lucide-react";
 import { useT } from "@/lib/i18n/useT";
 import { useSession } from "@/store/session";
 import { getSuggestions } from "@/lib/ai/page-help-defaults";
@@ -41,8 +42,8 @@ export function ChatPanel({ onClose, onVoice }: { onClose: () => void; onVoice: 
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-start gap-2 border-b border-line p-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-peach text-brand-strong"><Sparkles className="size-5" aria-hidden /></span>
+      <header className="flex items-start gap-2.5 border-b border-line p-4">
+        <Image src="/images/saarthi-mark.png" alt="Saarthi" width={40} height={40} className="size-10 shrink-0 object-contain" />
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-bold leading-tight">{t("assistant.title")}</h2>
         </div>

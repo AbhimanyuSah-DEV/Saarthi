@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { getServerEnv } from "@/lib/env";
 
@@ -328,14 +329,37 @@ CREATE INDEX IF NOT EXISTS idx_analytics_source ON analytics_events(source, occu
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_events(created_at);
 `;
 
+export function resolveDbPath(overridePath?: string): string {
+  if (overridePath) return path.resolve(overridePath);
+  const configured = getServerEnv().LOCAL_DB_PATH;
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  if (isServerless && !path.isAbsolute(configured)) {
+    return path.join(os.tmpdir(), "saarthi-local", "saarthi.db");
+  }
+  return path.resolve(configured);
+}
+
 export function getLocalDb(overridePath?: string): SqliteDatabase {
-  const dbPath = path.resolve(overridePath ?? getServerEnv().LOCAL_DB_PATH);
+  let dbPath = resolveDbPath(overridePath);
   if (globalForDb.__saarthiSqliteDb && globalForDb.__saarthiSqlitePath === dbPath) {
     return globalForDb.__saarthiSqliteDb;
   }
   const dir = path.dirname(dbPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if ((code === "EROFS" || code === "EACCES" || code === "EPERM") && !overridePath) {
+      dbPath = path.join(os.tmpdir(), "saarthi-local", "saarthi.db");
+      const tmpDir = path.dirname(dbPath);
+      if (!fs.existsSync(tmpDir)) {
+        fs.mkdirSync(tmpDir, { recursive: true });
+      }
+    } else {
+      throw err;
+    }
   }
   const { DatabaseSync } = getSqliteModule();
   const db = new DatabaseSync(dbPath);

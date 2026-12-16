@@ -10,6 +10,8 @@ import { DOC_CATALOG } from "@/data/documents.catalog";
 import { translate } from "@/lib/i18n";
 import type { DocIssue, DocStatus, DocType, DocumentVersion, LocalText, ProfileAnswers } from "@/lib/types";
 
+export const maxDuration = 60;
+
 const msg = (key: string, vars?: Record<string, string | number>): LocalText => ({
   en: translate("en", key, vars),
   hi: translate("hi", key, vars),

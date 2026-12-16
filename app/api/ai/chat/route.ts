@@ -9,6 +9,8 @@ import { loadAppFromRow } from "@/server/applications/repo";
 import { safeProfileSummary } from "@/services/dashboard";
 import type { AiContext, ProfileAnswers } from "@/lib/types";
 
+export const maxDuration = 60;
+
 const ChatSchema = z.object({
   text: z.string().trim().min(1).max(1500),
   locale: z.enum(["en", "hi", "mr"]).default("en"),

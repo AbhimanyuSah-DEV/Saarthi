@@ -35,19 +35,32 @@ Check live readiness (safe, no secrets exposed) at `GET /api/health`.
 
 ### 2. Install, Migrate / Seed, Test & Build
 ```bash
-npm install --legacy-peer-deps   # install dependencies
+npm install                      # install dependencies (Node 22.x recommended)
 npm run seed:demo                # initialize & seed local SQLite runtime DB + 76 schemes + 8 demo personas
 npm run seed:reset               # reset demo workspace only (preserves non-demo accounts)
 
 npm run typecheck                # TypeScript strict check
 npm run lint                     # ESLint check
-npm test                         # run all 27 Vitest suites (unit, eligibility, AI, backend/security integration)
+npm test                         # run all 28 Vitest suites (unit, eligibility, AI, backend/security integration)
 npm run build                    # Next.js production build
 npm run start                    # start production server on http://localhost:3000 (or `npm run dev` for dev)
 ```
 
 To apply the PostgreSQL DDL & RLS migrations to a hosted Supabase database:
 Run `supabase/migrations/202612150001_saarthi_schema.sql`, `supabase/migrations/202612150002_rls_and_storage.sql`, and `supabase/seed/seed.sql` via `supabase db push` or the Supabase SQL Editor.
+
+### 3. Deploying to Vercel
+
+1. **Import the Git repository** on [Vercel](https://vercel.com/new) (Framework Preset: **Next.js** — configured in `vercel.json`, Node.js **`>=22`** in `package.json` `engines.node`).
+2. **Add Environment Variables** in Vercel **Project Settings → Environment Variables**:
+   - `GEMINI_API_KEY` *(server-only; required for live Gemini chat, voice & document extraction)*
+   - `GEMINI_MODEL` *(optional; defaults to `gemini-3.5-flash-lite`)*
+   - `SAARTHI_SESSION_SECRET` *(32+ random characters for `saarthi_session` httpOnly cookies across serverless instances)*
+   - `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+   - `SUPABASE_SERVICE_ROLE_KEY` *(recommended for persistent multi-instance storage; if omitted on Vercel, SQLite & private files automatically use `/tmp/saarthi-local` per warm serverless instance)*
+   - `GOV_ADAPTER_MODE=sandbox`
+3. **Deploy** (`npm install` and `npm run build` run automatically), then verify `https://<your-deployment>.vercel.app/api/health`.
+4. **Supabase Auth Redirect URLs**: Add `https://<your-deployment>.vercel.app/**` under Supabase **Authentication → URL Configuration → Redirect URLs**.
 
 ---
 

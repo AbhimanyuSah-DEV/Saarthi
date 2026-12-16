@@ -187,6 +187,7 @@ export async function runAssistantOrchestration(
         locality: c.locality,
         landmark: c.landmark,
         hours: c.hours,
+        phone: c.phone,
         services: c.services,
         distanceKm: c.distanceKm,
       })),

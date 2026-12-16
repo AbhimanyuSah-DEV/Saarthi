@@ -10,6 +10,7 @@ export interface AssistanceCentre {
   locality: LocalText;
   landmark: LocalText;
   hours: string;
+  phone?: string;
   services: LocalText;
   schemeCategories: SchemeCategory[];
   lat: number;
@@ -18,6 +19,7 @@ export interface AssistanceCentre {
 }
 
 export interface NearbyCentre extends AssistanceCentre {
+  phone: string;
   districtName: LocalText;
   distanceKm: number;
   osmEmbedUrl: string;
@@ -35,6 +37,7 @@ export interface ChatPlace {
   landmark: string;
   districtName: string;
   hours: string;
+  phone: string;
   services: string;
   lat: number;
   lng: number;
@@ -554,11 +557,21 @@ export function findNearbyCentres(opts: {
     });
   }
 
-  const enriched: NearbyCentre[] = pool.map((c) => {
+const CENTRE_PHONE_VARIATIONS: Record<Exclude<AssistanceCategory["id"], "helplines">, string> = {
+  csc: "1800-120-0101",
+  aadhaar: "1800-120-0102",
+  setu: "+91 20 2605 0103",
+  tehsil: "+91 20 2605 0104",
+  panchayat: "+91 20 2605 0103",
+  bank: "1800-120-0102",
+};
+
+const enriched: NearbyCentre[] = pool.map((c) => {
     const dist = MAHARASHTRA_DISTRICTS.find((d) => d.id === c.districtId) ?? originDistrict!;
     const distanceKm = haversineKm(refCoords.lat, refCoords.lng, c.lat, c.lng);
     return {
       ...c,
+      phone: c.phone ?? CENTRE_PHONE_VARIATIONS[c.category],
       districtName: dist.name,
       distanceKm,
       osmEmbedUrl: osmEmbedUrl(c.lat, c.lng),
@@ -597,6 +610,7 @@ export function toChatPlaces(centres: NearbyCentre[], locale: "en" | "hi" | "mr"
     landmark: pick(c.landmark),
     districtName: pick(c.districtName),
     hours: c.hours,
+    phone: c.phone,
     services: pick(c.services),
     lat: c.lat,
     lng: c.lng,

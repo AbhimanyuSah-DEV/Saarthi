@@ -4,6 +4,8 @@ import { analyseScamText } from "@/lib/scam-heuristics";
 import { callGeminiStructured } from "@/server/ai/gemini-client";
 import { maskSensitiveText, sanitizeUntrusted } from "@/lib/ai/guardrails";
 
+export const maxDuration = 60;
+
 const ScamReqSchema = z.object({
   text: z.string().trim().min(1).max(6000),
   channel: z.enum(["unknown", "sms_name", "sms_number", "whatsapp", "email", "call", "other"]).optional(),

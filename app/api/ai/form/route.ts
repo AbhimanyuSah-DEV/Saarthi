@@ -8,6 +8,8 @@ import { eligibilityFieldIds } from "@/services/form-core";
 import { assistFormFieldWithGemini } from "@/server/ai/orchestrator";
 import type { ProfileAnswers } from "@/lib/types";
 
+export const maxDuration = 60;
+
 const FormAssistSchema = z.object({
   userText: z.string().trim().min(1).max(600),
   schemeId: z.string().min(1),

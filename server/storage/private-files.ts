@@ -1,11 +1,21 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { getServerEnv, isSupabaseConfigured } from "@/lib/env";
 import { getSupabaseAdmin } from "@/server/supabase";
 
 const BUCKET = "saarthi-documents";
-const LOCAL_STORAGE_ROOT = path.resolve(".saarthi-local/storage");
+
+function getLocalStorageRoot(): string {
+  if (process.env.LOCAL_STORAGE_PATH?.trim()) {
+    return path.resolve(process.env.LOCAL_STORAGE_PATH.trim());
+  }
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  return isServerless
+    ? path.join(os.tmpdir(), "saarthi-local", "storage")
+    : path.resolve(".saarthi-local/storage");
+}
 
 function getSigningSecret(): string {
   const env = getServerEnv();
@@ -44,8 +54,9 @@ export async function storePrivateDocumentBytes(
     if (!error) return { provider: "supabase", path: storagePath };
   }
 
-  const fullPath = path.resolve(LOCAL_STORAGE_ROOT, storagePath);
-  if (!fullPath.startsWith(LOCAL_STORAGE_ROOT)) {
+  const root = getLocalStorageRoot();
+  const fullPath = path.resolve(root, storagePath);
+  if (!fullPath.startsWith(root)) {
     throw new Error("Invalid storage path");
   }
   fs.mkdirSync(path.dirname(fullPath), { recursive: true });
@@ -61,8 +72,9 @@ export async function readPrivateDocumentBytes(storagePath: string): Promise<Buf
       return Buffer.from(await data.arrayBuffer());
     }
   }
-  const fullPath = path.resolve(LOCAL_STORAGE_ROOT, storagePath);
-  if (!fullPath.startsWith(LOCAL_STORAGE_ROOT) || !fs.existsSync(fullPath)) {
+  const root = getLocalStorageRoot();
+  const fullPath = path.resolve(root, storagePath);
+  if (!fullPath.startsWith(root) || !fs.existsSync(fullPath)) {
     return null;
   }
   return fs.readFileSync(fullPath);
@@ -73,8 +85,9 @@ export async function deletePrivateDocumentBytes(storagePath: string): Promise<v
   if (supa) {
     await supa.storage.from(BUCKET).remove([storagePath]);
   }
-  const fullPath = path.resolve(LOCAL_STORAGE_ROOT, storagePath);
-  if (fullPath.startsWith(LOCAL_STORAGE_ROOT) && fs.existsSync(fullPath)) {
+  const root = getLocalStorageRoot();
+  const fullPath = path.resolve(root, storagePath);
+  if (fullPath.startsWith(root) && fs.existsSync(fullPath)) {
     fs.unlinkSync(fullPath);
   }
 }

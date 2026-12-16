@@ -30,6 +30,7 @@ describe("government & affiliated centres directory", () => {
     const centres = findNearbyCentres({ districtId: "pune", schemeCategory: "farming", limit: 4 });
     const places = toChatPlaces(centres, "en");
     expect(places.length).toBe(4);
+    expect(places.every((p) => Boolean(p.phone))).toBe(true);
     expect(places.some((p) => p.affiliation === "government")).toBe(true);
     expect(places.some((p) => p.affiliation === "affiliated")).toBe(true);
   });

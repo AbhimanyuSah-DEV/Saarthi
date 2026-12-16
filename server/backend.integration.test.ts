@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +22,7 @@ const TEST_DB = path.resolve(`.saarthi-local/test-int-${crypto.randomBytes(4).to
 process.env.LOCAL_DB_PATH = TEST_DB;
 process.env.SAARTHI_SESSION_SECRET = "saarthi-test-session-secret-0123456789";
 
-import { getLocalDb, resetLocalDbHandle } from "./db/local-sqlite";
+import { getLocalDb, resetLocalDbHandle, resolveDbPath } from "./db/local-sqlite";
 import { ensureRuntimeSeeded, resetDemoWorkspace } from "./db/seed-runtime";
 import { signSessionToken, verifySessionToken, SESSION_COOKIE } from "./auth/session";
 import {
@@ -34,7 +35,7 @@ import {
 } from "./storage/private-files";
 import { govProvider } from "./gov/sandbox-provider";
 import { SCHEMES } from "@/data/schemes.seed";
-import { getSystemReadiness } from "@/lib/env";
+import { getServerEnv, getSystemReadiness } from "@/lib/env";
 
 import { GET as healthGet } from "@/app/api/health/route";
 import { POST as signupPost } from "@/app/api/auth/signup/route";
@@ -455,6 +456,34 @@ describe("Delegated access grants (operator & family) & demo reset isolation", (
     const after = await profileGet(jsonReq("/api/profile?subjectId=demo-aarav", "GET"));
     const body = await after.json();
     expect(Object.keys(body.data.subjects["demo-aarav"].answers)).toHaveLength(0);
+  });
+
+  it("resolves Vercel URL & writable tmpdir paths when VERCEL=1", async () => {
+    const prevVercel = process.env.VERCEL;
+    const prevProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const prevDb = process.env.LOCAL_DB_PATH;
+    try {
+      process.env.VERCEL = "1";
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = "saarthi-demo.vercel.app";
+      delete process.env.NEXT_PUBLIC_APP_URL;
+      delete process.env.LOCAL_DB_PATH;
+
+      expect(getServerEnv().NEXT_PUBLIC_APP_URL).toBe("https://saarthi-demo.vercel.app");
+      expect(resolveDbPath()).toBe(path.join(os.tmpdir(), "saarthi-local", "saarthi.db"));
+
+      const tmpKey = buildSafeStoragePath("vercel-test", "doc1", 1, "check.pdf");
+      const saved = await storePrivateDocumentBytes(tmpKey, Buffer.from("%PDF-1.4\ntest"), "application/pdf");
+      if (saved.provider === "local-fs") {
+        expect(fs.existsSync(path.join(os.tmpdir(), "saarthi-local", "storage", tmpKey))).toBe(true);
+        await deletePrivateDocumentBytes(tmpKey);
+      }
+    } finally {
+      if (prevVercel === undefined) delete process.env.VERCEL; else process.env.VERCEL = prevVercel;
+      if (prevProdUrl === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL; else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevProdUrl;
+      if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL; else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl;
+      if (prevDb === undefined) delete process.env.LOCAL_DB_PATH; else process.env.LOCAL_DB_PATH = prevDb;
+    }
   });
 });
 

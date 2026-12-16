@@ -8,6 +8,8 @@ import { loadAppFromRow } from "@/server/applications/repo";
 import { callGeminiStructured } from "@/server/ai/gemini-client";
 import { maskSensitiveText, sanitizeUntrusted } from "@/lib/ai/guardrails";
 
+export const maxDuration = 60;
+
 const NoticeReqSchema = z.object({
   text: z.string().trim().min(1).max(12000),
   locale: z.enum(["en", "hi", "mr"]).default("en"),

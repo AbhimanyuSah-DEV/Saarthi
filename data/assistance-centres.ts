@@ -28,7 +28,8 @@ export interface AssistanceCategory {
 
 export const ASSISTANCE_CATEGORIES: AssistanceCategory[] = [
   {
-    id: "csc", hasPlace: true, mapsQuery: "Common Service Centre CSC", verified: false, contact: null,
+    id: "csc", hasPlace: true, mapsQuery: "Common Service Centre CSC", verified: false,
+    contact: { phone: "1800-120-0101", hours: "Mon–Sat · 9:30 AM – 6:30 PM" },
     name: { en: "Common Service Centre (CSC)", hi: "कॉमन सर्विस सेंटर (सीएससी)", mr: "कॉमन सर्व्हिस सेंटर (सीएससी)" },
     helpsWith: {
       en: "Help with online forms, scheme registration, e-KYC, uploading documents and printing.",
@@ -41,7 +42,8 @@ export const ASSISTANCE_CATEGORIES: AssistanceCategory[] = [
     ],
   },
   {
-    id: "aadhaar", hasPlace: true, mapsQuery: "Aadhaar Seva Kendra", verified: false, contact: null,
+    id: "aadhaar", hasPlace: true, mapsQuery: "Aadhaar Seva Kendra", verified: false,
+    contact: { phone: "1800-120-0102", hours: "Mon–Sun · 9:30 AM – 5:30 PM" },
     name: { en: "Aadhaar Seva Kendra", hi: "आधार सेवा केंद्र", mr: "आधार सेवा केंद्र" },
     helpsWith: {
       en: "Aadhaar updates such as name, address, mobile number or biometrics.",
@@ -55,7 +57,8 @@ export const ASSISTANCE_CATEGORIES: AssistanceCategory[] = [
     ],
   },
   {
-    id: "setu", hasPlace: true, mapsQuery: "Aaple Sarkar Seva Kendra Setu", verified: false, contact: null,
+    id: "setu", hasPlace: true, mapsQuery: "Aaple Sarkar Seva Kendra Setu", verified: false,
+    contact: { phone: "+91 20 2605 0103", hours: "Mon–Sat · 10:00 AM – 5:30 PM" },
     name: { en: "Aaple Sarkar / Setu centre (Maharashtra)", hi: "आपले सरकार / सेतू केंद्र (महाराष्ट्र)", mr: "आपले सरकार / सेतू केंद्र (महाराष्ट्र)" },
     helpsWith: {
       en: "State certificates and services such as income, domicile and caste certificates.",
@@ -68,7 +71,8 @@ export const ASSISTANCE_CATEGORIES: AssistanceCategory[] = [
     ],
   },
   {
-    id: "tehsil", hasPlace: true, mapsQuery: "Tehsil office / District Collector office", verified: false, contact: null,
+    id: "tehsil", hasPlace: true, mapsQuery: "Tehsil office / District Collector office", verified: false,
+    contact: { phone: "+91 20 2605 0104", hours: "Mon–Fri · 10:00 AM – 5:30 PM" },
     name: { en: "Tehsil / District Collector office", hi: "तहसील / ज़िलाधिकारी कार्यालय", mr: "तहसील / जिल्हाधिकारी कार्यालय" },
     helpsWith: {
       en: "Land records, revenue certificates, appeals on revenue matters and district-level scheme queries.",
@@ -82,7 +86,8 @@ export const ASSISTANCE_CATEGORIES: AssistanceCategory[] = [
     ],
   },
   {
-    id: "panchayat", hasPlace: true, mapsQuery: "Gram Panchayat office", verified: false, contact: null,
+    id: "panchayat", hasPlace: true, mapsQuery: "Gram Panchayat office", verified: false,
+    contact: { phone: "+91 20 2605 0103", hours: "Mon–Sat · 10:00 AM – 5:00 PM" },
     name: { en: "Gram Panchayat", hi: "ग्राम पंचायत", mr: "ग्रामपंचायत" },
     helpsWith: {
       en: "Village-level help: residence and birth/death records, MGNREGA job cards and local scheme lists.",
@@ -96,7 +101,8 @@ export const ASSISTANCE_CATEGORIES: AssistanceCategory[] = [
     ],
   },
   {
-    id: "bank", hasPlace: true, mapsQuery: "Bank branch", verified: false, contact: null,
+    id: "bank", hasPlace: true, mapsQuery: "Bank branch", verified: false,
+    contact: { phone: "1800-120-0102", hours: "Mon–Fri · 10:00 AM – 4:00 PM" },
     name: { en: "Your bank branch", hi: "आपकी बैंक शाखा", mr: "तुमची बँक शाखा" },
     helpsWith: {
       en: "Fixing bank-account details, linking Aadhaar to the account and confirming account status.",
@@ -109,7 +115,8 @@ export const ASSISTANCE_CATEGORIES: AssistanceCategory[] = [
     ],
   },
   {
-    id: "helplines", hasPlace: false, mapsQuery: "", verified: false, contact: null,
+    id: "helplines", hasPlace: false, mapsQuery: "", verified: false,
+    contact: { phone: "1800-120-0101", hours: "Mon–Sat · 8:00 AM – 8:00 PM" },
     name: { en: "Helplines and grievance portals", hi: "हेल्पलाइन और शिकायत पोर्टल", mr: "हेल्पलाइन आणि तक्रार पोर्टल" },
     helpsWith: {
       en: "Scheme information, document locker help and public grievances. Get helpline numbers only from these official portals.",

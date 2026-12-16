@@ -1,5 +1,5 @@
 "use client";
-import { Mic } from "lucide-react";
+import Image from "next/image";
 import { useAssistant } from "@/store/ui";
 import { useT } from "@/lib/i18n/useT";
 import { cn } from "@/lib/utils";
@@ -11,15 +11,15 @@ export function TalkButton({ variant = "pill", className, voice = true }: { vari
   if (variant === "fab") {
     return (
       <button type="button" onClick={() => open({ voice })} aria-label={t("nav.talk")}
-        className={cn("pulse-ring -mt-6 grid size-16 place-items-center rounded-full border-4 border-white bg-brand text-white shadow-pop", className)}>
-        <Mic className="size-7" aria-hidden />
+        className={cn("pulse-ring -mt-6 grid size-16 place-items-center rounded-full border-4 border-white bg-brand shadow-pop", className)}>
+        <Image src="/images/saarthi-mark.png" alt="" width={48} height={48} aria-hidden className="size-12 object-contain" />
       </button>
     );
   }
   return (
     <button type="button" onClick={() => open({ voice })}
-      className={cn("inline-flex min-h-[var(--tap)] items-center justify-center gap-2 rounded-xl font-semibold", variant === "pill" ? "bg-peach px-4 text-brand-strong hover:bg-peach-deep" : "w-full bg-brand px-5 text-white hover:bg-brand-strong", className)}>
-      <Mic className="size-5" aria-hidden /><span>{t("nav.talk")}</span>
+      className={cn("inline-flex min-h-[var(--tap)] items-center justify-center gap-2 rounded-xl font-semibold", variant === "pill" ? "bg-peach px-3.5 text-brand-strong hover:bg-peach-deep" : "w-full bg-brand px-5 text-white hover:bg-brand-strong", className)}>
+      <Image src="/images/saarthi-mark.png" alt="" width={28} height={28} aria-hidden className="size-7 shrink-0 object-contain" /><span>{t("nav.talk")}</span>
     </button>
   );
 }

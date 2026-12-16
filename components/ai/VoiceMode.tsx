@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Keyboard, Mic, MicOff, Pause, Play, RotateCcw, Send, Snail, Sparkles, Square, Volume2, VolumeX, WifiOff, X } from "lucide-react";
+import { Keyboard, Mic, MicOff, Pause, Play, RotateCcw, Send, Snail, Square, Volume2, VolumeX, WifiOff, X } from "lucide-react";
 import type { Locale } from "@/lib/types";
 import type { AssistantReply } from "@/services/ai/assistant";
 import { useT } from "@/lib/i18n/useT";
@@ -106,6 +107,7 @@ export function VoiceMode({ onClose, onText }: { onClose: () => void; onText: ()
   return (
     <div role="dialog" aria-modal="true" aria-label={t("assistant.voice.title")} className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-canvas">
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-white px-4 py-3 md:px-6">
+        <Image src="/images/saarthi-mark.png" alt="" width={40} height={40} aria-hidden className="size-10 shrink-0 object-contain" />
         <h2 className="text-lg font-bold text-forest md:text-xl">{tv("assistant.voice.title")}</h2>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {canSpeak && (
@@ -203,7 +205,7 @@ export function VoiceMode({ onClose, onText }: { onClose: () => void; onText: ()
           className="flex min-h-[260px] flex-col overflow-hidden rounded-panel border border-line bg-white shadow-card lg:min-h-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-peach/40 px-4 py-3">
             <h3 className="flex items-center gap-2 text-base font-bold text-forest md:text-lg">
-              <Sparkles className="size-4 text-brand-strong" aria-hidden />
+              <Image src="/images/saarthi-mark.png" alt="" width={24} height={24} aria-hidden className="size-6 shrink-0 object-contain" />
               {tv("assistant.voice.answer")}
             </h3>
             {reply && canSpeak && (

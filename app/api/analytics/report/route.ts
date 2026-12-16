@@ -9,6 +9,8 @@ import { loadAppFromRow } from "@/server/applications/repo";
 import { callGeminiStructured } from "@/server/ai/gemini-client";
 import type { BarrierEvent, Locale, SubjectProfile } from "@/lib/types";
 
+export const maxDuration = 60;
+
 const InsightsSchema = z.object({
   summary: z.string().min(10).max(1200),
   highlights: z.array(z.string()).max(5),
