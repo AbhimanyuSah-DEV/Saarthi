@@ -7,6 +7,7 @@ import { ArrowLeft, Bell, ClipboardList, FileStack, FolderOpen, Headset, Home, L
 import { SidebarNav, BottomNav, type NavItem } from "./SidebarNav";
 import { Logo } from "./Logo";
 import { AccountMenu } from "./AccountMenu";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NotificationBell } from "./NotificationBell";
 import { TalkButton } from "./TalkButton";
 import { useT } from "@/lib/i18n/useT";
@@ -87,6 +88,7 @@ export function CitizenShell({ children }: { children: ReactNode }) {
           </form>
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
             <TalkButton className="hidden md:inline-flex" />
+            <LanguageSwitcher className="[&>svg]:left-2.5 [&>select]:pl-8 [&>select]:pr-6 [&>select]:text-xs sm:[&>svg]:left-3 sm:[&>select]:pl-9 sm:[&>select]:pr-8 sm:[&>select]:text-sm" />
             <NotificationBell />
             <AccountMenu />
           </div>

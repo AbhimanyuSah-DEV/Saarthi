@@ -86,7 +86,7 @@ export function DashboardView() {
           </div>
           <div className="grid gap-6 lg:grid-cols-5">
             <div className="lg:col-span-3"><RecommendedSchemes s={summary} /></div>
-            <div className="space-y-6 lg:col-span-2"><ApplicationTracking apps={summary.apps} /><NotificationsPreview userId={user.id} /></div>
+            <div className="flex flex-col gap-6 lg:col-span-2"><ApplicationTracking apps={summary.apps} /><NotificationsPreview userId={user.id} /></div>
           </div>
           <ActionTiles easy={false} />
         </>

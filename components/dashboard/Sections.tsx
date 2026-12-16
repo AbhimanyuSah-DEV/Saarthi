@@ -61,7 +61,7 @@ function StatusIcon({ status }: { status: ApplicationStatus }) {
 export function ApplicationTracking({ apps }: { apps: Application[] }) {
   const { t, tx, locale } = useT();
   return (
-    <Card className="h-full">
+    <Card>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold">{t("dashboard.track.title")}</h2>
         <Link href={ROUTES.applications} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand-strong hover:bg-peach">{t("act.viewAll")}<ArrowRight className="size-4" aria-hidden /></Link>
@@ -98,7 +98,7 @@ export function NotificationsPreview({ userId }: { userId: string }) {
   const mine = items.filter((i) => i.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const unread = mine.filter((i) => !i.readAt).length;
   return (
-    <Card className="h-full">
+    <Card className="flex-1">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-xl font-bold"><Bell className="size-5 text-brand-strong" aria-hidden />{t("dashboard.ntf.title")}{unread > 0 && <Badge tone="brand">{t("dashboard.ntf.unread", { n: unread })}</Badge>}</h2>
         <Link href={ROUTES.notifications} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand-strong hover:bg-peach">{t("act.viewAll")}<ArrowRight className="size-4" aria-hidden /></Link>
